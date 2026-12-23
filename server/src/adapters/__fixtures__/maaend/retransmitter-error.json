@@ -1,0 +1,9 @@
+{
+  "id": "evt_01JFK9X20002",
+  "type": "RUNTIME_MSG",
+  "timestamp": "2026-12-23T06:55:00Z",
+  "instanceId": "inst_01",
+  "instanceName": "Endfield-Main",
+  "level": "Error",
+  "content": "Base production dialog recognition timed out"
+}

@@ -1,0 +1,362 @@
+{
+  "$ref": "#/definitions/GameAutoAgentDashboardTheme",
+  "definitions": {
+    "GameAutoAgentDashboardTheme": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "version": {
+          "type": "number",
+          "const": 1,
+          "default": 1
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "midnight-slate",
+            "cyber-neon",
+            "tactical-glass",
+            "warm-paper-light",
+            "custom"
+          ],
+          "default": "midnight-slate"
+        },
+        "colors": {
+          "type": "object",
+          "properties": {
+            "pageBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "headerBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "cardBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "cardBorder": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "drawerBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "inputBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "textPrimary": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "textSecondary": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "textMuted": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accentPrimary": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accentHover": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "buttonText": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "focusRing": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "statusSuccess": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "statusPartial": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "statusFailed": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "statusRunning": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "statusPending": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "errorBoxBg": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "errorBoxBorder": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "errorBoxText": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            }
+          },
+          "required": [
+            "pageBg",
+            "headerBg",
+            "cardBg",
+            "cardBorder",
+            "drawerBg",
+            "inputBg",
+            "textPrimary",
+            "textSecondary",
+            "textMuted",
+            "accentPrimary",
+            "accentHover",
+            "buttonText",
+            "focusRing",
+            "statusSuccess",
+            "statusPartial",
+            "statusFailed",
+            "statusRunning",
+            "statusPending",
+            "errorBoxBg",
+            "errorBoxBorder",
+            "errorBoxText"
+          ],
+          "additionalProperties": false
+        },
+        "surface": {
+          "type": "object",
+          "properties": {
+            "cardOpacity": {
+              "type": "number",
+              "minimum": 0.4,
+              "maximum": 1,
+              "default": 0.92
+            },
+            "cardBlurPx": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24,
+              "default": 10
+            },
+            "cardRadiusPx": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 28,
+              "default": 14
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        },
+        "fonts": {
+          "type": "object",
+          "properties": {
+            "display": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mono": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "baseFontSizePx": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 20,
+              "default": 14
+            },
+            "customFontUrls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "default": []
+            },
+            "uploadedFonts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "family": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "woff2",
+                      "woff",
+                      "truetype",
+                      "opentype"
+                    ],
+                    "default": "woff2"
+                  }
+                },
+                "required": [
+                  "family",
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            }
+          },
+          "required": [
+            "display",
+            "body",
+            "mono"
+          ],
+          "additionalProperties": false
+        },
+        "background": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "color",
+                "image",
+                "html"
+              ],
+              "default": "color"
+            },
+            "color": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "default": "linear-gradient(135deg, #0B0F19 0%, #111827 100%)"
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "value": "linear-gradient(135deg, #0B0F19 0%, #111827 100%)"
+              }
+            },
+            "image": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": ""
+                },
+                "fit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain",
+                    "tile"
+                  ],
+                  "default": "cover"
+                },
+                "position": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "default": "center"
+                },
+                "blurPx": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 24,
+                  "default": 0
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "src": "",
+                "fit": "cover",
+                "position": "center",
+                "blurPx": 0
+              }
+            },
+            "html": {
+              "type": "object",
+              "properties": {
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "aurora",
+                    "starfield",
+                    "cyber-grid",
+                    "floating-orbs",
+                    "none"
+                  ],
+                  "default": "aurora"
+                },
+                "file": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "default": ""
+                },
+                "inlineHtml": {
+                  "type": "string",
+                  "maxLength": 200000,
+                  "default": ""
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "preset": "aurora",
+                "file": "",
+                "inlineHtml": ""
+              }
+            },
+            "overlayColor": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "default": "#0B0F19"
+            },
+            "overlayOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.95,
+              "default": 0.45
+            },
+            "respectReducedMotion": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false,
+          "default": {}
+        }
+      },
+      "required": [
+        "colors",
+        "fonts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

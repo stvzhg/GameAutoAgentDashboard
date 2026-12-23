@@ -1,0 +1,9 @@
+{
+  "send_to": "",
+  "event": "task.error",
+  "result": 2,
+  "timestamp": "2026-12-23T08:04:12.0398671+08:00",
+  "screenshot": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "message": "奖励界面模板匹配超时",
+  "data": null
+}

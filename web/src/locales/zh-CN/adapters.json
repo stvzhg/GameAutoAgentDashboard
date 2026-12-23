@@ -1,0 +1,41 @@
+{
+  "names": {
+    "onedragon": "一条龙 (OneDragon)",
+    "bettergi": "更好的原神 (BetterGI)",
+    "maaend": "MaaEnd / MXU",
+    "generic": "通用 JSON",
+    "custom": "自定义规则"
+  },
+  "bettergi": {
+    "events": {
+      "notify_test": "测试通知",
+      "domain": "自动秘境",
+      "tcg": "七圣召唤",
+      "album": "自动音游",
+      "task_error": "任务异常",
+      "task_cancel": "任务取消"
+    }
+  },
+  "setupGuides": {
+    "onedragon": {
+      "summary": "在绝区零一条龙中打开 设置 -> 通知 -> Webhook，粘贴完整地址并填写如下 JSON 模板：",
+      "snippet": "{\n  \"title\": \"$title\",\n  \"content\": \"$content\",\n  \"image\": \"$image\"\n}"
+    },
+    "bettergi": {
+      "summary": "在 BetterGI 中打开 设置 -> 全局通知 -> Webhook 推送，填入推送地址并订阅 dragon.start、dragon.end、domain.end、task.error 和 task.cancel：",
+      "snippet": "Webhook 推送地址: <粘贴包含 ?token=... 的地址>\n方法: POST (application/json)\n订阅事件: dragon.start, dragon.end, domain.end, task.error, task.cancel"
+    },
+    "maaend": {
+      "summary": "支持 MaaEnd-Webhook-Retransmitter（JSON + Idempotency-Key）、MFAAvalonia（{message} 模板）以及原生 MXU_WEBHOOK GET 触发：",
+      "snippet": "MXU_WEBHOOK GET 示例：\n{{url}}?token=YOUR_TOKEN&task=daily_routine&status=success\n\nMFAAvalonia JSON 模板：\n{ \"text\": \"{message}\" }"
+    },
+    "generic": {
+      "summary": "向该地址发送任意 JSON 报文或 GET 查询参数即可记录任务状态：",
+      "snippet": "{\n  \"status\": \"success\",\n  \"summary\": \"日常已完成\",\n  \"tasks\": [{ \"name\": \"每日签到\", \"status\": \"success\" }],\n  \"metrics\": { \"energy\": \"120/240\" }\n}"
+    },
+    "custom": {
+      "summary": "先向该地址发送一条真实测试报文，随后在“原始报文”标签页配置并测试 JSONPath/Regex 解析规则。",
+      "snippet": "POST {{url}}\nAuthorization: Bearer YOUR_TOKEN\nContent-Type: application/json"
+    }
+  }
+}

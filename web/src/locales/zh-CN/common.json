@@ -1,0 +1,35 @@
+{
+  "appTitle": "游戏自动化代理仪表盘",
+  "liveSse": "实时连接",
+  "reconnecting": "重连中...",
+  "addAgent": "添加代理",
+  "settings": "设置",
+  "backToDashboard": "返回仪表盘",
+  "close": "关闭",
+  "save": "保存",
+  "cancel": "取消",
+  "copy": "复制",
+  "copied": "已复制",
+  "loading": "加载中...",
+  "error": "错误",
+  "retry": "重试",
+  "delete": "删除",
+  "confirmDelete": "确定删除该游戏代理及其全部历史记录吗？",
+  "none": "无",
+  "status": {
+    "success": "成功",
+    "partial": "部分失败",
+    "failed": "失败",
+    "running": "运行中",
+    "pending": "今日待执行",
+    "canceled": "已取消",
+    "unknown": "未知",
+    "warning": "警告",
+    "skipped": "已跳过"
+  },
+  "language": {
+    "en": "EN",
+    "zhCN": "中文",
+    "switchAria": "切换语言"
+  }
+}

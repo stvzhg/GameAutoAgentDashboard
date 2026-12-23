@@ -1,0 +1,97 @@
+{
+  "kpis": {
+    "passedToday": "{{passed}}/{{total}} Passed Today",
+    "needsAttention": "{{count}} Needs Attention",
+    "running": "{{count}} Running",
+    "pending": "{{count}} Pending",
+    "lastSync": "Last Sync: {{time}}"
+  },
+  "filters": {
+    "all": "All",
+    "errors": "Errors",
+    "running": "Running",
+    "pending": "Pending"
+  },
+  "card": {
+    "latestExecution": "Latest Execution ({{passed}}/{{total}} Tasks)",
+    "noTasks": "No subtask breakdown reported yet.",
+    "noRuns": "Waiting for the first webhook from this agent.",
+    "showAllTasks": "Show all {{count}} tasks",
+    "showLessTasks": "Show fewer",
+    "viewScreenshot": "View Screenshot",
+    "pastDays": "Past {{count}} Days",
+    "historyAndLogs": "History & Logs",
+    "dayTooltip": "{{day}} · {{status}} · {{passed}}/{{total}} tasks",
+    "pendingDayTooltip": "{{day}} · No execution recorded",
+    "battery": "Battery",
+    "resin": "Resin",
+    "energy": "Energy"
+  },
+  "drawer": {
+    "tabs": {
+      "history": "Execution History",
+      "setup": "Webhook Setup",
+      "raw": "Raw Payloads"
+    },
+    "selectedRun": "Run {{id}} · {{time}} · Duration {{duration}}",
+    "capturedScreenshot": "Captured Error Screenshot",
+    "noScreenshot": "No screenshot attached",
+    "pastExecutions": "Past Executions",
+    "previousRunsCount": "{{count}} recorded runs",
+    "noPastRuns": "No past executions recorded yet.",
+    "tasksColumn": "{{passed}}/{{total}}",
+    "webhookUrl": "Webhook Endpoint URL",
+    "authHint": "Authenticate via Authorization: Bearer <token>, X-Webhook-Token header, or ?token=<token> query parameter.",
+    "rotateToken": "Rotate Token",
+    "rotateTokenSuccess": "Token rotated! Copy the new URL below — it will only be shown once.",
+    "rotateTokenConfirm": "Rotate this agent's webhook token? The old URL will stop working immediately.",
+    "setupGuideTitle": "Agent Setup Instructions",
+    "rawEmpty": "No raw webhook events received yet.",
+    "parseStatus": "Parse: {{status}}",
+    "reprocess": "Reprocess",
+    "reprocessDone": "Reprocessed ({{status}})",
+    "headers": "Headers",
+    "queryParams": "Query Params",
+    "rawBody": "Raw Body",
+    "deleteAgent": "Remove Agent",
+    "parserLab": {
+      "title": "Custom Rule Parser Lab",
+      "subtitle": "Author JSONPath or Regex rules, dry-run against a captured payload, then save & reprocess.",
+      "selectEvent": "Target Raw Event",
+      "mode": "Parser Mode",
+      "modes": {
+        "jsonpath": "JSONPath",
+        "regex": "Regex",
+        "hybrid": "Hybrid"
+      },
+      "statusPath": "Status Path",
+      "summaryPath": "Summary Path",
+      "errorPath": "Error Path",
+      "tasksArrayPath": "Tasks Array Path",
+      "taskNameField": "Task Name Field",
+      "taskStatusField": "Task Status Field",
+      "screenshotPath": "Screenshot Path",
+      "textBodyPath": "Text Body Path",
+      "regexRulesJson": "Regex Rules (JSON)",
+      "statusMapJson": "Status Map (JSON)",
+      "testRule": "Test Rule (Dry-Run)",
+      "saveAndReprocess": "Save Rule & Reprocess",
+      "savedNotice": "Custom rule saved and event reprocessed ({{status}}).",
+      "invalidJson": "Invalid JSON in Regex Rules or Status Map.",
+      "previewTitle": "Dry-Run Preview",
+      "traceTitle": "Match Trace",
+      "warningsTitle": "Warnings",
+      "noEventsToTest": "Capture at least one raw webhook event to test rules."
+    }
+  },
+  "empty": {
+    "title": "No game agents configured yet",
+    "description": "Add your first agent (OneDragon, BetterGI, MaaEnd, or a custom webhook) to start tracking daily executions.",
+    "filterTitle": "No agents match this filter",
+    "filterDescription": "Switch back to All to view every configured game card."
+  },
+  "lightbox": {
+    "title": "Captured Screenshot",
+    "zoomHint": "Click image to toggle zoom · Press Esc to close"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "evt_01JFK9X20001",
+  "type": "RUN_SUMMARY",
+  "timestamp": "2026-12-23T06:50:00Z",
+  "instanceId": "inst_01",
+  "instanceName": "Endfield-Main",
+  "level": "Info",
+  "content": "Daily routine completed (5/5 tasks)",
+  "run": {
+    "id": "run_endfield_01",
+    "outcome": "success",
+    "durationSec": 255,
+    "tasks": [
+      { "name": "Login & Check-In", "status": "success" },
+      { "name": "Base Production Collect", "status": "success" },
+      { "name": "Sanity Clearing Stage", "status": "success" },
+      { "name": "Daily Mission Rewards", "status": "success" },
+      { "name": "MXU Webhook Dispatch", "status": "success" }
+    ]
+  }
+}

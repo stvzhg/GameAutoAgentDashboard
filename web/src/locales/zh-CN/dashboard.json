@@ -1,0 +1,97 @@
+{
+  "kpis": {
+    "passedToday": "今日通过 {{passed}}/{{total}}",
+    "needsAttention": "{{count}} 项需关注",
+    "running": "{{count}} 项运行中",
+    "pending": "{{count}} 项待执行",
+    "lastSync": "上次同步：{{time}}"
+  },
+  "filters": {
+    "all": "全部",
+    "errors": "异常",
+    "running": "运行中",
+    "pending": "待执行"
+  },
+  "card": {
+    "latestExecution": "最近执行（{{passed}}/{{total}} 任务）",
+    "noTasks": "暂未上报子任务明细。",
+    "noRuns": "等待该代理发送第一条 Webhook。",
+    "showAllTasks": "展开全部 {{count}} 项任务",
+    "showLessTasks": "收起",
+    "viewScreenshot": "查看截图",
+    "pastDays": "近 {{count}} 天",
+    "historyAndLogs": "历史与日志",
+    "dayTooltip": "{{day}} · {{status}} · {{passed}}/{{total}} 任务",
+    "pendingDayTooltip": "{{day}} · 当日无执行记录",
+    "battery": "电量",
+    "resin": "树脂",
+    "energy": "体力"
+  },
+  "drawer": {
+    "tabs": {
+      "history": "执行历史",
+      "setup": "Webhook 配置",
+      "raw": "原始报文"
+    },
+    "selectedRun": "运行 {{id}} · {{time}} · 耗时 {{duration}}",
+    "capturedScreenshot": "错误截图预览",
+    "noScreenshot": "无附带截图",
+    "pastExecutions": "历史执行记录",
+    "previousRunsCount": "共 {{count}} 条记录",
+    "noPastRuns": "暂无历史执行记录。",
+    "tasksColumn": "{{passed}}/{{total}}",
+    "webhookUrl": "Webhook 推送地址",
+    "authHint": "支持 Authorization: Bearer <token>、X-Webhook-Token 请求头或 ?token=<token> 查询参数鉴权。",
+    "rotateToken": "重置令牌",
+    "rotateTokenSuccess": "令牌已重置！请立即复制下方新地址，关闭后将不再显示明文。",
+    "rotateTokenConfirm": "确定重置该代理的 Webhook 令牌吗？旧地址将立即失效。",
+    "setupGuideTitle": "代理接入说明",
+    "rawEmpty": "尚未收到任何原始 Webhook 报文。",
+    "parseStatus": "解析状态：{{status}}",
+    "reprocess": "重新解析",
+    "reprocessDone": "已重新解析（{{status}}）",
+    "headers": "请求头",
+    "queryParams": "查询参数",
+    "rawBody": "原始报文体",
+    "deleteAgent": "移除代理",
+    "parserLab": {
+      "title": "自定义解析规则实验室",
+      "subtitle": "编写 JSONPath 或正则规则，针对真实报文进行试运行，确认后保存并重新解析。",
+      "selectEvent": "目标原始报文",
+      "mode": "解析模式",
+      "modes": {
+        "jsonpath": "JSONPath",
+        "regex": "正则表达式",
+        "hybrid": "混合模式"
+      },
+      "statusPath": "状态字段路径",
+      "summaryPath": "摘要字段路径",
+      "errorPath": "错误字段路径",
+      "tasksArrayPath": "任务数组路径",
+      "taskNameField": "任务名字段",
+      "taskStatusField": "任务状态字段",
+      "screenshotPath": "截图字段路径",
+      "textBodyPath": "文本正文路径",
+      "regexRulesJson": "正则规则 (JSON)",
+      "statusMapJson": "状态映射字典 (JSON)",
+      "testRule": "试运行规则",
+      "saveAndReprocess": "保存规则并重解析",
+      "savedNotice": "自定义规则已保存并重新解析（{{status}}）。",
+      "invalidJson": "正则规则或状态映射中的 JSON 格式无效。",
+      "previewTitle": "试运行结果预览",
+      "traceTitle": "匹配跟踪",
+      "warningsTitle": "警告",
+      "noEventsToTest": "请先接收至少一条原始 Webhook 报文后再测试规则。"
+    }
+  },
+  "empty": {
+    "title": "尚未配置任何游戏代理",
+    "description": "添加首个代理（OneDragon、BetterGI、MaaEnd 或自定义 Webhook）以开始追踪每日任务执行结果。",
+    "filterTitle": "当前筛选下无匹配代理",
+    "filterDescription": "切换回“全部”以查看所有游戏卡片。"
+  },
+  "lightbox": {
+    "title": "截图预览",
+    "zoomHint": "点击图片切换缩放 · 按 Esc 关闭"
+  }
+}

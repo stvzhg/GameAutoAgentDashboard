@@ -1,0 +1,46 @@
+services:
+  game-agent-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: game-agent-dashboard
+    restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    ports:
+      - "${HOST_PORT:-3080}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      DATA_DIR: /data
+      THEME_CONFIG_PATH: /data/theme.json
+      BASE_URL: "${BASE_URL:-http://localhost:3080}"
+      TZ: "${TZ:-UTC}"
+      RETENTION_SCREENSHOT_DAYS: "${RETENTION_SCREENSHOT_DAYS:-30}"
+      RETENTION_RAW_EVENT_DAYS: "${RETENTION_RAW_EVENT_DAYS:-60}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      LOG_RETENTION_DAYS: "${LOG_RETENTION_DAYS:-30}"
+      LOG_ROTATION_FREQUENCY: "${LOG_ROTATION_FREQUENCY:-daily}"
+      LOG_MAX_FILE_SIZE_MB: "${LOG_MAX_FILE_SIZE_MB:-20}"
+      LOG_COMPRESS_ROTATED: "${LOG_COMPRESS_ROTATED:-true}"
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      com.agent.managed: "true"
+      com.agent.project: "game-agent-dashboard"
+      com.agent.description: "Game Auto Agent Webhook Dashboard"

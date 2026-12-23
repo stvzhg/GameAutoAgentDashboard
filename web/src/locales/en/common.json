@@ -1,0 +1,35 @@
+{
+  "appTitle": "Game Auto Agent Dashboard",
+  "liveSse": "Live SSE",
+  "reconnecting": "Reconnecting...",
+  "addAgent": "Add Agent",
+  "settings": "Settings",
+  "backToDashboard": "Dashboard",
+  "close": "Close",
+  "save": "Save",
+  "cancel": "Cancel",
+  "copy": "Copy",
+  "copied": "Copied",
+  "loading": "Loading...",
+  "error": "Error",
+  "retry": "Retry",
+  "delete": "Delete",
+  "confirmDelete": "Delete this game agent and all its execution history?",
+  "none": "None",
+  "status": {
+    "success": "SUCCESS",
+    "partial": "PARTIAL FAILED",
+    "failed": "FAILED",
+    "running": "RUNNING",
+    "pending": "PENDING TODAY",
+    "canceled": "CANCELED",
+    "unknown": "UNKNOWN",
+    "warning": "WARNING",
+    "skipped": "SKIPPED"
+  },
+  "language": {
+    "en": "EN",
+    "zhCN": "中文",
+    "switchAria": "Switch language"
+  }
+}

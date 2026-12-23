@@ -1,0 +1,41 @@
+{
+  "names": {
+    "onedragon": "OneDragon",
+    "bettergi": "BetterGI",
+    "maaend": "MaaEnd / MXU",
+    "generic": "Generic JSON",
+    "custom": "Custom Rule"
+  },
+  "bettergi": {
+    "events": {
+      "notify_test": "Test Notification",
+      "domain": "Auto Domain",
+      "tcg": "Genius Invokation TCG",
+      "album": "Auto Rhythm",
+      "task_error": "Task Error",
+      "task_cancel": "Task Canceled"
+    }
+  },
+  "setupGuides": {
+    "onedragon": {
+      "summary": "In ZenlessZoneZero-OneDragon, open Settings -> Notification -> Webhook and paste the URL with this JSON payload template:",
+      "snippet": "{\n  \"title\": \"$title\",\n  \"content\": \"$content\",\n  \"image\": \"$image\"\n}"
+    },
+    "bettergi": {
+      "summary": "In BetterGI, open Settings -> Global Notification -> Webhook Notification, paste your endpoint URL, and subscribe to dragon.start, dragon.end, domain.end, task.error, and task.cancel:",
+      "snippet": "Endpoint: <paste webhook URL with ?token=...>\nMethod: POST (application/json)\nEvents: dragon.start, dragon.end, domain.end, task.error, task.cancel"
+    },
+    "maaend": {
+      "summary": "Supports MaaEnd-Webhook-Retransmitter (POST JSON + Idempotency-Key), MFAAvalonia ({text} template), or native MXU_WEBHOOK GET triggers:",
+      "snippet": "MXU_WEBHOOK GET Example:\n{{url}}?token=YOUR_TOKEN&task=daily_routine&status=success\n\nMFAAvalonia JSON Template:\n{ \"text\": \"{message}\" }"
+    },
+    "generic": {
+      "summary": "Send any JSON payload or GET query parameters with task status details:",
+      "snippet": "{\n  \"status\": \"success\",\n  \"summary\": \"Daily completed\",\n  \"tasks\": [{ \"name\": \"Check-In\", \"status\": \"success\" }],\n  \"metrics\": { \"energy\": \"120/240\" }\n}"
+    },
+    "custom": {
+      "summary": "Send a sample payload to this endpoint, then inspect it in the Raw Payloads tab to test JSONPath/Regex mapping rules.",
+      "snippet": "POST {{url}}\nAuthorization: Bearer YOUR_TOKEN\nContent-Type: application/json"
+    }
+  }
+}
