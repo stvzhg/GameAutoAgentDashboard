@@ -99,6 +99,35 @@ export const ThemePresetIdSchema = z.enum([
 ]);
 export type ThemePresetId = z.infer<typeof ThemePresetIdSchema>;
 
+export const DEFAULT_AGENT_ICONS = {
+  sizePx: 44,
+  radiusPx: 12,
+  byAdapter: {
+    onedragon: "/icons/games/zzz.svg",
+    bettergi: "/icons/games/genshin.svg",
+    maaend: "/icons/games/endfield.svg",
+    generic: "/icons/games/generic.svg",
+    custom: "/icons/games/custom.svg"
+  },
+  bySlug: {} as Record<string, string>
+};
+
+export const ThemeAgentIconsSchema = z.object({
+  sizePx: z.number().int().min(32).max(56).default(DEFAULT_AGENT_ICONS.sizePx),
+  radiusPx: z.number().int().min(0).max(28).default(DEFAULT_AGENT_ICONS.radiusPx),
+  byAdapter: z
+    .object({
+      onedragon: z.string().max(1000).default(DEFAULT_AGENT_ICONS.byAdapter.onedragon),
+      bettergi: z.string().max(1000).default(DEFAULT_AGENT_ICONS.byAdapter.bettergi),
+      maaend: z.string().max(1000).default(DEFAULT_AGENT_ICONS.byAdapter.maaend),
+      generic: z.string().max(1000).default(DEFAULT_AGENT_ICONS.byAdapter.generic),
+      custom: z.string().max(1000).default(DEFAULT_AGENT_ICONS.byAdapter.custom)
+    })
+    .default(DEFAULT_AGENT_ICONS.byAdapter),
+  bySlug: z.record(z.string().max(1000)).default({})
+});
+export type ThemeAgentIcons = z.infer<typeof ThemeAgentIconsSchema>;
+
 export const ThemeConfigSchema = z.object({
   $schema: z.string().optional(),
   version: z.literal(1).default(1),
@@ -106,7 +135,8 @@ export const ThemeConfigSchema = z.object({
   colors: ThemeColorsSchema,
   surface: ThemeSurfaceSchema.default({}),
   fonts: ThemeFontsSchema,
-  background: ThemeBackgroundSchema.default({})
+  background: ThemeBackgroundSchema.default({}),
+  agentIcons: ThemeAgentIconsSchema.default(DEFAULT_AGENT_ICONS)
 });
 export type ThemeConfig = z.infer<typeof ThemeConfigSchema>;
 
@@ -161,7 +191,8 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
       overlayColor: "#0B0F19",
       overlayOpacity: 0.4,
       respectReducedMotion: true
-    }
+    },
+    agentIcons: { ...DEFAULT_AGENT_ICONS, byAdapter: { ...DEFAULT_AGENT_ICONS.byAdapter }, bySlug: {} }
   },
   "cyber-neon": {
     $schema: "./theme.schema.json",
@@ -204,7 +235,8 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
       overlayColor: "#070614",
       overlayOpacity: 0.35,
       respectReducedMotion: true
-    }
+    },
+    agentIcons: { ...DEFAULT_AGENT_ICONS, byAdapter: { ...DEFAULT_AGENT_ICONS.byAdapter }, bySlug: {} }
   },
   "tactical-glass": {
     $schema: "./theme.schema.json",
@@ -247,7 +279,8 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
       overlayColor: "#0D1318",
       overlayOpacity: 0.45,
       respectReducedMotion: true
-    }
+    },
+    agentIcons: { ...DEFAULT_AGENT_ICONS, byAdapter: { ...DEFAULT_AGENT_ICONS.byAdapter }, bySlug: {} }
   },
   "warm-paper-light": {
     $schema: "./theme.schema.json",
@@ -290,7 +323,8 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
       overlayColor: "#F6F3EC",
       overlayOpacity: 0,
       respectReducedMotion: true
-    }
+    },
+    agentIcons: { ...DEFAULT_AGENT_ICONS, byAdapter: { ...DEFAULT_AGENT_ICONS.byAdapter }, bySlug: {} }
   }
 };
 

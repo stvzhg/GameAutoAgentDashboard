@@ -12,7 +12,7 @@ Self-hosted, containerized webhook dashboard for daily game automation agents. I
   - **Generic & Custom Rules** — canonical JSON ingestion plus a no-code **Parser Lab** (safe JSONPath + ReDoS-bounded Regex + status dictionary) with dry-run trace and raw-event reprocessing.
 - **Zero-Loss Webhook Ingestion:** Raw requests are redacted (Bearer, `X-Webhook-Token`, cookies, `?token=`) and archived before parsing so malformed or updated formats can always be inspected and reprocessed.
 - **Bilingual UI (`en` / `zh-CN`):** Instant top-bar switcher, locale-aware date/relative-time formatting, bilingual setup guides, and automated `npm run i18n:check` parity guard.
-- **Theme & Appearance Customization:** Edit colors, glassmorphism surface sliders, fonts (system/URL/uploaded `.woff2`), and backgrounds (**color/gradient**, **image**, or **built-in/custom HTML animations** strictly isolated inside `<iframe sandbox="allow-scripts">`) via the **Settings** page or `/data/theme.json` (with hot-reload).
+- **Theme & Appearance Customization:** Edit colors, glassmorphism surface sliders, fonts (system/URL/uploaded `.woff2`), **per-agent/per-card game icons** (bundled offline SVG game emblems at a balanced `44px` default, configurable `32–56px` + custom uploads), and backgrounds (**color/gradient**, **image**, or **built-in/custom HTML animations** strictly isolated inside `<iframe sandbox="allow-scripts">`) via the **Settings** page or `/data/theme.json` (with hot-reload).
 - **Rotating Logs & Troubleshooting:** Structured Pino NDJSON logs to both `stdout` and `/data/logs/app.YYYY-MM-DD.log` with customizable rotation/compression (default **30-day retention**), live log-level switching, and an in-app filterable log viewer.
 
 ## Quick Start (Docker Compose)
@@ -38,7 +38,7 @@ npm run webhook:sample -- --url http://127.0.0.1:3080 --all
 | :--- | :--- |
 | `/data/dashboard.db` | SQLite database (WAL mode) storing sources, runs, tasks, raw events, and settings |
 | `/data/theme.json` | Declarative theme configuration (auto-synced with Settings page & hot-reloaded) |
-| `/data/themes/{backgrounds,fonts}` | Uploaded or mounted background images, HTML animations, and font files |
+| `/data/themes/{backgrounds,fonts,icons}` | Uploaded or mounted background images, HTML animations, font files, and custom agent icons |
 | `/data/screenshots/` | Converted WebP error/completion screenshots (retention managed) |
 | `/data/logs/` | Rotating structured NDJSON logs (`app.YYYY-MM-DD.log`, `.log.gz`) |
 

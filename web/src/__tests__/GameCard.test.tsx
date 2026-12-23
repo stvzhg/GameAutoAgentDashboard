@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import type { DashboardCardDto } from "@game-dashboard/shared";
+import { BUILTIN_THEME_PRESETS, DEFAULT_THEME, type DashboardCardDto } from "@game-dashboard/shared";
 import i18n from "../locales";
+import { ThemeContext } from "../theme/ThemeProvider";
 import { GameCard } from "../components/cards/GameCard";
 
 function makeCard(overrides: Partial<DashboardCardDto> = {}): DashboardCardDto {
@@ -86,6 +87,9 @@ describe("GameCard", () => {
     expect(screen.getByText("Genshin Impact")).toBeInTheDocument();
     expect(screen.getByText("SUCCESS")).toBeInTheDocument();
     expect(screen.getByText("Auto Domain")).toBeInTheDocument();
+    const iconImg = screen.getByAltText("Genshin Impact");
+    expect(iconImg).toHaveAttribute("src", "/icons/games/genshin.svg");
+    expect(screen.getByTestId("agent-icon")).toHaveStyle({ width: "44px", height: "44px" });
     expect(screen.queryByTestId("error-callout")).not.toBeInTheDocument();
     expect(screen.getAllByTestId("history-day-square")).toHaveLength(7);
 
@@ -138,5 +142,39 @@ describe("GameCard", () => {
       expect(screen.getByText(label)).toBeInTheDocument();
       unmount();
     }
+  });
+
+  it("applies theme.agentIcons.bySlug override and custom sizePx", () => {
+    const customTheme = {
+      ...DEFAULT_THEME,
+      agentIcons: {
+        ...DEFAULT_THEME.agentIcons,
+        sizePx: 48,
+        bySlug: { "genshin-asia": "/api/v1/theme/assets/icons/custom-gi.png" }
+      }
+    };
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <ThemeContext.Provider
+          value={{
+            theme: customTheme,
+            savedTheme: customTheme,
+            readOnly: false,
+            configPath: "/data/theme.json",
+            presets: BUILTIN_THEME_PRESETS,
+            setPreviewTheme: vi.fn()
+          }}
+        >
+          <GameCard card={makeCard()} onOpenDrawer={vi.fn()} onViewScreenshot={vi.fn()} />
+        </ThemeContext.Provider>
+      </I18nextProvider>
+    );
+
+    expect(screen.getByAltText("Genshin Impact")).toHaveAttribute(
+      "src",
+      "/api/v1/theme/assets/icons/custom-gi.png"
+    );
+    expect(screen.getByTestId("agent-icon")).toHaveStyle({ width: "48px", height: "48px" });
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DashboardCardDto } from "@game-dashboard/shared";
+import { AgentIcon } from "../cards/AgentIcon";
 import { StatusPill } from "../cards/GameCard";
 import { RawPayloadsTab } from "./RawPayloadsTab";
 import { RunTimelineTab } from "./RunTimelineTab";
@@ -54,6 +55,7 @@ export function GameDetailDrawer({
           style={{ borderColor: "var(--ga-card-border)" }}
         >
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <AgentIcon source={card.source} sizePx={32} radiusPx={8} />
             <h2 className="ga-font-display truncate text-lg font-semibold">
               {card.source.gameTitle}
             </h2>

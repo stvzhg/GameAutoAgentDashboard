@@ -52,9 +52,9 @@ export function registerSettingsRoutes(
         ? String(rawTypeField.value)
         : "backgrounds";
 
-    if (rawType !== "backgrounds" && rawType !== "fonts") {
+    if (rawType !== "backgrounds" && rawType !== "fonts" && rawType !== "icons") {
       return reply.code(400).send({
-        error: { code: "INVALID_ASSET_TYPE", message: 'type must be "backgrounds" or "fonts"' }
+        error: { code: "INVALID_ASSET_TYPE", message: 'type must be "backgrounds", "fonts", or "icons"' }
       });
     }
 
@@ -72,7 +72,7 @@ export function registerSettingsRoutes(
     "/api/v1/theme/assets/:type/:filename",
     async (request, reply) => {
       const { type, filename } = request.params;
-      if (type !== "backgrounds" && type !== "fonts") {
+      if (type !== "backgrounds" && type !== "fonts" && type !== "icons") {
         return reply.code(404).send({
           error: { code: "NOT_FOUND", message: "Asset type not found" }
         });
@@ -84,6 +84,9 @@ export function registerSettingsRoutes(
         });
       }
       const stream = fs.createReadStream(resolved.filePath);
+      if (resolved.contentType === "image/svg+xml") {
+        reply.header("Content-Security-Policy", "sandbox");
+      }
       return reply
         .header("Content-Type", resolved.contentType)
         .header("X-Content-Type-Options", "nosniff")

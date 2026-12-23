@@ -15,11 +15,12 @@ import type { SseService } from "./sse.service.js";
 
 const THEME_DB_KEY = "theme";
 
-export type ThemeAssetType = "backgrounds" | "fonts";
+export type ThemeAssetType = "backgrounds" | "fonts" | "icons";
 
 const ALLOWED_ASSET_EXTENSIONS: Record<ThemeAssetType, Set<string>> = {
   backgrounds: new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".html"]),
-  fonts: new Set([".woff2", ".woff", ".ttf", ".otf"])
+  fonts: new Set([".woff2", ".woff", ".ttf", ".otf"]),
+  icons: new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico"])
 };
 
 const ASSET_CONTENT_TYPES: Record<string, string> = {
@@ -28,6 +29,8 @@ const ASSET_CONTENT_TYPES: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
   ".html": "text/html; charset=utf-8",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
@@ -79,6 +82,26 @@ function deepMergeTheme(base: ThemeConfig, override: Record<string, unknown>): T
           ? ((override.background as Record<string, unknown>).html as object)
           : {})
       }
+    },
+    agentIcons: {
+      ...base.agentIcons,
+      ...(typeof override.agentIcons === "object" && override.agentIcons !== null
+        ? override.agentIcons
+        : {}),
+      byAdapter: {
+        ...base.agentIcons.byAdapter,
+        ...(typeof (override.agentIcons as Record<string, unknown> | undefined)?.byAdapter === "object" &&
+        (override.agentIcons as Record<string, unknown>).byAdapter !== null
+          ? ((override.agentIcons as Record<string, unknown>).byAdapter as object)
+          : {})
+      },
+      bySlug: {
+        ...base.agentIcons.bySlug,
+        ...(typeof (override.agentIcons as Record<string, unknown> | undefined)?.bySlug === "object" &&
+        (override.agentIcons as Record<string, unknown>).bySlug !== null
+          ? ((override.agentIcons as Record<string, unknown>).bySlug as object)
+          : {})
+      }
     }
   } as ThemeConfig;
 }
@@ -98,6 +121,7 @@ export class ThemeService {
   ) {
     fs.mkdirSync(path.join(themesDir, "backgrounds"), { recursive: true });
     fs.mkdirSync(path.join(themesDir, "fonts"), { recursive: true });
+    fs.mkdirSync(path.join(themesDir, "icons"), { recursive: true });
     fs.mkdirSync(path.dirname(configPath), { recursive: true });
   }
 
@@ -243,7 +267,12 @@ export class ThemeService {
       };
     }
 
-    const maxBytes = assetType === "backgrounds" ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+    const maxBytes =
+      assetType === "backgrounds"
+        ? 10 * 1024 * 1024
+        : assetType === "icons"
+          ? 2 * 1024 * 1024
+          : 5 * 1024 * 1024;
     if (content.length === 0 || content.length > maxBytes) {
       return {
         ok: false,

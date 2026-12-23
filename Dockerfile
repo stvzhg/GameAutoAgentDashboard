@@ -32,7 +32,7 @@ COPY server/package.json server/package.json
 COPY web/package.json web/package.json
 
 RUN npm ci --omit=dev --no-audit --no-fund && \
-    mkdir -p /data/logs /data/screenshots /data/themes/backgrounds /data/themes/fonts && \
+    mkdir -p /data/logs /data/screenshots /data/themes/backgrounds /data/themes/fonts /data/themes/icons && \
     chown -R 1000:1000 /data
 
 COPY --from=builder /app/packages/shared/dist packages/shared/dist

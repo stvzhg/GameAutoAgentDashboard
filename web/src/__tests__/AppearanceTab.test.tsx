@@ -67,6 +67,11 @@ describe("AppearanceTab", () => {
     await user.click(screen.getByRole("button", { name: "HTML Animation" }));
     expect(screen.getByText(/sandboxed iframe/i)).toBeInTheDocument();
 
+    expect(screen.getByText("Agent & Game Icons")).toBeInTheDocument();
+    expect(screen.getByLabelText("OneDragon")).toHaveValue("/icons/games/zzz.svg");
+    expect(screen.getByLabelText("BetterGI")).toHaveValue("/icons/games/genshin.svg");
+    expect(screen.getByLabelText("MaaEnd / MXU")).toHaveValue("/icons/games/endfield.svg");
+
     await user.click(screen.getByRole("button", { name: "Save Theme" }));
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/settings/theme",

@@ -92,5 +92,20 @@ describe("theme integration", () => {
     const served = await ctx.app.inject({ method: "GET", url: assetUrl });
     expect(served.statusCode).toBe(200);
     expect(served.headers["content-type"]).toContain("text/html");
+
+    const goodIcon = await ctx.app.inject({
+      method: "POST",
+      url: "/api/v1/theme/assets/upload",
+      headers: { "content-type": `multipart/form-data; boundary=${boundary}` },
+      payload: makeMultipart("custom-game.svg", "<svg xmlns='http://www.w3.org/2000/svg'></svg>", "icons")
+    });
+    expect(goodIcon.statusCode).toBe(201);
+    const iconUrl = goodIcon.json().url as string;
+    expect(iconUrl).toMatch(/^\/api\/v1\/theme\/assets\/icons\/.+\.svg$/);
+
+    const servedIcon = await ctx.app.inject({ method: "GET", url: iconUrl });
+    expect(servedIcon.statusCode).toBe(200);
+    expect(servedIcon.headers["content-type"]).toContain("image/svg+xml");
+    expect(servedIcon.headers["content-security-policy"]).toBe("sandbox");
   });
 });

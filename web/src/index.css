@@ -26,6 +26,8 @@
   --ga-card-opacity: 0.94;
   --ga-card-blur: 10px;
   --ga-card-radius: 14px;
+  --ga-agent-icon-size: 44px;
+  --ga-agent-icon-radius: 12px;
   --ga-font-display: Inter, 'Noto Sans SC', system-ui, -apple-system, sans-serif;
   --ga-font-body: Inter, 'Noto Sans SC', system-ui, -apple-system, sans-serif;
   --ga-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

@@ -349,6 +349,82 @@
           },
           "additionalProperties": false,
           "default": {}
+        },
+        "agentIcons": {
+          "type": "object",
+          "properties": {
+            "sizePx": {
+              "type": "integer",
+              "minimum": 32,
+              "maximum": 56,
+              "default": 44
+            },
+            "radiusPx": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 28,
+              "default": 12
+            },
+            "byAdapter": {
+              "type": "object",
+              "properties": {
+                "onedragon": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": "/icons/games/zzz.svg"
+                },
+                "bettergi": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": "/icons/games/genshin.svg"
+                },
+                "maaend": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": "/icons/games/endfield.svg"
+                },
+                "generic": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": "/icons/games/generic.svg"
+                },
+                "custom": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "default": "/icons/games/custom.svg"
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "onedragon": "/icons/games/zzz.svg",
+                "bettergi": "/icons/games/genshin.svg",
+                "maaend": "/icons/games/endfield.svg",
+                "generic": "/icons/games/generic.svg",
+                "custom": "/icons/games/custom.svg"
+              }
+            },
+            "bySlug": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "default": {}
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "sizePx": 44,
+            "radiusPx": 12,
+            "byAdapter": {
+              "onedragon": "/icons/games/zzz.svg",
+              "bettergi": "/icons/games/genshin.svg",
+              "maaend": "/icons/games/endfield.svg",
+              "generic": "/icons/games/generic.svg",
+              "custom": "/icons/games/custom.svg"
+            },
+            "bySlug": {}
+          }
         }
       },
       "required": [

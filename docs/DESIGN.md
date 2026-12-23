@@ -409,8 +409,8 @@ erDiagram
 | `GET` | `/api/v1/screenshots/:filename` | Serves saved WebP error/completion screenshots. |
 | `GET / PATCH` | `/api/v1/settings` | Read or update global dashboard settings (default UI `locale`, history window, retention). |
 | `GET / PUT` | `/api/v1/settings/theme` | Read active resolved theme (merged with `/data/theme.json`) or save/sync theme customization from Settings Page. |
-| `POST` | `/api/v1/theme/assets/upload` | Upload custom background image (`.png`/`.jpg`/`.webp`), custom HTML animation (`.html`), or font (`.woff2`/`.ttf`) into `/data/themes/`. |
-| `GET` | `/api/v1/theme/assets/:type/:filename` | Serves uploaded/volume-mounted theme assets (`backgrounds`, `fonts`) with safe MIME headers. |
+| `POST` | `/api/v1/theme/assets/upload` | Upload custom background image (`.png`/`.jpg`/`.webp`), custom HTML animation (`.html`), font (`.woff2`/`.ttf`), or agent icon (`.png`/`.webp`/`.svg`/`.ico`) into `/data/themes/`. |
+| `GET` | `/api/v1/theme/assets/:type/:filename` | Serves uploaded/volume-mounted theme assets (`backgrounds`, `fonts`, `icons`) with safe MIME headers (`Content-Security-Policy: sandbox` for `.svg`). |
 | `GET / PATCH` | `/api/v1/settings/logging` | Read or update runtime logging settings (`level`, `retentionDays`, `maxFileSizeMb`, `rotationFrequency`, `compressRotated`). |
 | `GET` | `/api/v1/logs/files` | Lists active and rotated log files in `/data/logs/` with timestamps and sizes. |
 | `GET` | `/api/v1/logs/tail` | Filterable structured log viewer (`?file=...&level=...&component=...&q=...&limit=200`), supporting `.log` and `.log.gz`. |
@@ -538,6 +538,15 @@ Tailwind CSS v4 tokens bind directly to runtime CSS variables updated on `:root`
 | **`image`** | Uploaded image (`/data/themes/backgrounds/*.webp/png/jpg`) or URL, `fit` (`cover`/`contain`/`tile`), `position`, `blurPx`, and `overlayOpacity` + `overlayColor` scrim. | Rendered as a fixed background layer with configurable dim/tint scrim so foreground cards and text remain high-contrast and legible. |
 | **`html`** | **Built-in animated presets** (`aurora`, `starfield`, `cyber-grid`, `floating-orbs`) OR **custom HTML/CSS/JS** (inline snippet in Settings Page or file under `/data/themes/backgrounds/*.html`), plus `overlayOpacity` and `respectReducedMotion` toggle. | Rendered in a full-viewport fixed **`<iframe sandbox="allow-scripts">`** (`z-index: 0`, `pointer-events: none`) **without `allow-same-origin`**. Completely isolates custom animations/Canvas/WebGL from dashboard DOM, cookies, and API tokens. Active theme colors are optionally forwarded to the iframe via `postMessage`. |
 
+#### D. Agent & Game Icons (`agentIcons`)
+- **Balanced Default Sizing:** Card icons default to **`44px × 44px`** (`sizePx`, configurable `32–56px`) with **`12px`** corner radius (`radiusPx`, configurable `0–28px`) so they align cleanly with the 3-line card header stack without crowding the status pill. The slide-over detail drawer renders a compact `32px` companion icon.
+- **Bundled Default Game Emblems (Offline-Safe SVGs):**
+  - `onedragon` → `/icons/games/zzz.svg` (*Zenless Zone Zero*)
+  - `bettergi` → `/icons/games/genshin.svg` (*Genshin Impact*)
+  - `maaend` → `/icons/games/endfield.svg` (*Arknights: Endfield*)
+  - `generic` → `/icons/games/generic.svg`, `custom` → `/icons/games/custom.svg`
+- **Customization & Resolution Priority:** Configurable per adapter (`byAdapter`) or per individual card (`bySlug`) in **Settings → Appearance** or `/data/theme.json`, with custom icon uploads (`.png`/`.jpg`/`.webp`/`.svg`/`.ico`, max 2 MB) stored in `/data/themes/icons/`. Priority: `source.iconUrl` → `theme.agentIcons.bySlug[slug]` → `theme.agentIcons.byAdapter[adapterType]` → Lucide `Gamepad2` fallback.
+
 ### 9.3 Example `/data/theme.json` Schema
 
 ```json
@@ -585,6 +594,18 @@ Tailwind CSS v4 tokens bind directly to runtime CSS variables updated on `:root`
     "overlayColor": "#0B0F19",
     "overlayOpacity": 0.45,
     "respectReducedMotion": true
+  },
+  "agentIcons": {
+    "sizePx": 44,
+    "radiusPx": 12,
+    "byAdapter": {
+      "onedragon": "/icons/games/zzz.svg",
+      "bettergi": "/icons/games/genshin.svg",
+      "maaend": "/icons/games/endfield.svg",
+      "generic": "/icons/games/generic.svg",
+      "custom": "/icons/games/custom.svg"
+    },
+    "bySlug": {}
   }
 }
 ```

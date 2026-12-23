@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ef-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C1A16"/>
+      <stop offset="100%" stop-color="#0E0D0B"/>
+    </linearGradient>
+    <linearGradient id="ef-gold" x1="14" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#ef-bg)"/>
+  <path d="M32 10L53 32L32 54L11 32L32 10Z" stroke="url(#ef-gold)" stroke-width="3.5"/>
+  <path d="M32 19L44 32L32 45L20 32L32 19Z" fill="url(#ef-gold)"/>
+  <path d="M26 32H38M32 26V38" stroke="#0E0D0B" stroke-width="3" stroke-linecap="square"/>
+</svg>

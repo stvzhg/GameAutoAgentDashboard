@@ -1,7 +1,7 @@
-import { Gamepad2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DashboardCardDto, RunStatus } from "@game-dashboard/shared";
 import { formatDuration, formatRunTimestamp } from "../../locales";
+import { AgentIcon } from "./AgentIcon";
 import { ErrorCallout } from "./ErrorCallout";
 import { HistoryStrip } from "./HistoryStrip";
 import { TaskChecklist } from "./TaskChecklist";
@@ -60,20 +60,7 @@ export function GameCard({
         {/* Zone 1: Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
-              style={{
-                borderColor: `color-mix(in srgb, ${source.accentColor} 40%, transparent)`,
-                backgroundColor: `color-mix(in srgb, ${source.accentColor} 14%, transparent)`,
-                color: source.accentColor
-              }}
-            >
-              {source.iconUrl ? (
-                <img src={source.iconUrl} alt={source.gameTitle} className="h-6 w-6 rounded object-cover" />
-              ) : (
-                <Gamepad2 className="h-5 w-5" />
-              )}
-            </div>
+            <AgentIcon source={source} />
             <div className="min-w-0">
               <h2 className="ga-font-display truncate text-base font-semibold leading-tight">
                 {source.gameTitle}

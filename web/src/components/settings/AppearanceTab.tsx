@@ -10,6 +10,7 @@ import {
 } from "@game-dashboard/shared";
 import { api } from "../../api/client";
 import { useTheme } from "../../theme/ThemeProvider";
+import { AgentIconsEditor } from "./AgentIconsEditor";
 import { BackgroundEditor } from "./BackgroundEditor";
 
 const COLOR_GROUPS: Array<{
@@ -276,6 +277,15 @@ export function AppearanceTab() {
           background={draft.background}
           disabled={false}
           onChange={(background) => applyDraft({ ...draft, background })}
+        />
+      </section>
+
+      {/* Agent Icons */}
+      <section className="ga-card space-y-3 p-4">
+        <h3 className="text-sm font-semibold">{t("appearance.agentIconsTitle")}</h3>
+        <AgentIconsEditor
+          agentIcons={draft.agentIcons}
+          onChange={(agentIcons) => applyDraft({ ...draft, preset: "custom", agentIcons })}
         />
       </section>
 

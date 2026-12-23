@@ -49,6 +49,8 @@ export function applyThemeToDocument(theme: ThemeConfig): void {
   root.style.setProperty("--ga-card-opacity", String(theme.surface.cardOpacity));
   root.style.setProperty("--ga-card-blur", `${theme.surface.cardBlurPx}px`);
   root.style.setProperty("--ga-card-radius", `${theme.surface.cardRadiusPx}px`);
+  root.style.setProperty("--ga-agent-icon-size", `${theme.agentIcons.sizePx}px`);
+  root.style.setProperty("--ga-agent-icon-radius", `${theme.agentIcons.radiusPx}px`);
 
   root.style.setProperty("--ga-font-display", theme.fonts.display);
   root.style.setProperty("--ga-font-body", theme.fonts.body);

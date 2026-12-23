@@ -38,6 +38,7 @@ When adding a new widget (e.g., resin/battery chip or server tag), place it insi
 ## 4. Theme Presets & Sandboxed HTML Background Animations
 
 - **Theme schema:** Edit `packages/shared/src/theme.ts`, then run `npm run schema:generate` so `packages/shared/schemas/theme.schema.json` stays in sync (`npm run schema:check` enforces this).
+- **Per-agent icons:** Default game icons live under `web/public/icons/games/*.svg` (`44px` default card size, `32–56px` configurable). Override by adapter (`agentIcons.byAdapter`) or by card slug (`agentIcons.bySlug`) via Settings → Appearance or `/data/theme.json`, or upload custom icons to `/data/themes/icons/`.
 - **Adding a built-in preset:** Add a validated entry to `BUILTIN_THEME_PRESETS` in `packages/shared/src/theme.ts`.
 - **Authoring a custom HTML animation background:**
   - Runs inside `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer">` (**no `allow-same-origin`**).

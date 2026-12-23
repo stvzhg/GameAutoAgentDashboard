@@ -61,7 +61,7 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(theme)
     }),
-  uploadThemeAsset: (type: "backgrounds" | "fonts", file: File) => {
+  uploadThemeAsset: (type: "backgrounds" | "fonts" | "icons", file: File) => {
     const form = new FormData();
     form.append("type", type);
     form.append("file", file);
