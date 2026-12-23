@@ -20,6 +20,7 @@ packages/shared  <──  web
 
 ## 3. Security Invariants
 
+- **Public Repository Privacy Policy (All Contributors & Agents):** Never commit personal information (real names, emails, usernames, game UIDs), private/LAN/homelab infrastructure details (RFC 1918/internal IPs, internal hostnames, personal domains, reverse-proxy/DNS host configs), local absolute user paths (`/Users/...`, `/home/...`, `C:\Users\...`), real secrets/tokens, `.env` files, or unredacted logs/screenshots anywhere in the repo (code, docs, fixtures, configs, comments, or commit messages). Use generic placeholders (`localhost`, `127.0.0.1`, `example.com`, `/data/...`) and audit `git diff --cached` before committing.
 - **Webhook Auth:** Always hash tokens with SHA-256 and compare via `crypto.timingSafeEqual`. Accept tokens via `Authorization: Bearer`, `X-Webhook-Token`, or `?token=`.
 - **Redaction:** Never persist raw tokens/passwords/cookies in `raw_webhook_events` or log files.
 - **No dynamic code execution:** Never use `eval()`, `new Function()`, or unvalidated regexes on user-supplied strings.

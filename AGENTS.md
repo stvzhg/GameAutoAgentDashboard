@@ -24,6 +24,12 @@ Self-hosted, containerized webhook dashboard for daily game automation agents (`
 6. **i18n discipline (Phase 2+):** Never hardcode user-visible strings in React components—use `t('namespace:key')` across `en` and `zh-CN`.
 7. **Theme HTML isolation:** Custom HTML animation backgrounds must only ever render inside `<iframe sandbox="allow-scripts">` (never `allow-same-origin`).
 8. **Resource cleanup:** Close timers, `fs.watch` handles, DB handles, and log streams inside Fastify `onClose` hooks so tests exit cleanly.
+9. **Strictly no personal or private environment information (all contributors & agents):** This is a public repository. **Never** commit, document, or hardcode any personal or private-environment data in code, docs, configs, tests, fixtures, comments, screenshots, or commit messages, including:
+   - Personally identifiable information (real names, personal emails, handles/usernames, game account UIDs, or personal identifiers).
+   - Private, LAN, or home-network details (RFC 1918 / internal IPs such as `10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`, Tailscale/VPN IPs, internal hostnames, personal or homelab domains/subdomains, or private reverse-proxy/DNS/host topologies).
+   - Local machine filesystem paths (e.g., `/Users/<name>/...`, `/home/<name>/...`, `C:\Users\<name>\...`).
+   - Real webhook tokens, API keys, passwords, `.env` files, or unredacted production logs/payloads/screenshots.
+   - Always use generic placeholders (`127.0.0.1`, `localhost`, `example.com`, `/data/...`, `<your-token>`) and synthetic test fixtures. Audit `git diff --cached` before every commit or push to confirm zero personal or private details are staged.
 
 ## Standard Verification Commands
 
@@ -37,6 +43,7 @@ npm run test:coverage    # Run Vitest with V8 coverage report
 npm run build            # Build all workspaces
 npm run verify           # Mandatory gate: typecheck + i18n:check + schema:check + test + build
 npm run webhook:sample -- --url http://127.0.0.1:3000 --all   # Live replay smoke test
+git diff --cached        # Privacy check: verify no personal, LAN, path, or secret info is staged
 ```
 
 ## Task Routing Table
