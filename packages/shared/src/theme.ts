@@ -58,6 +58,7 @@ export const HtmlBackgroundPresetSchema = z.enum([
   "starfield",
   "cyber-grid",
   "floating-orbs",
+  "helix-lab",
   "none"
 ]);
 export type HtmlBackgroundPreset = z.infer<typeof HtmlBackgroundPresetSchema>;
@@ -95,6 +96,7 @@ export const ThemePresetIdSchema = z.enum([
   "cyber-neon",
   "tactical-glass",
   "warm-paper-light",
+  "helix-lab",
   "custom"
 ]);
 export type ThemePresetId = z.infer<typeof ThemePresetIdSchema>;
@@ -325,6 +327,70 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
       respectReducedMotion: true
     },
     agentIcons: { ...DEFAULT_AGENT_ICONS, byAdapter: { ...DEFAULT_AGENT_ICONS.byAdapter }, bySlug: {} }
+  },
+  /**
+   * Helix Lab — clean clinical research-lab aesthetic (original design).
+   * Light silver surfaces, ink-black linework, sharp industrial corners, a teal signal
+   * accent and amber hazard highlights, paired with the animated `helix-lab` HTML
+   * background and a matching original agent icon set.
+   */
+  "helix-lab": {
+    $schema: "./theme.schema.json",
+    version: 1,
+    preset: "helix-lab",
+    colors: {
+      pageBg: "#EEF1F4",
+      headerBg: "#F8FAFB",
+      cardBg: "#FFFFFF",
+      cardBorder: "#C9D2DB",
+      drawerBg: "#F7F9FA",
+      inputBg: "#EBEFF3",
+      textPrimary: "#10151B",
+      textSecondary: "#46515E",
+      textMuted: "#6E7B88",
+      accentPrimary: "#0B8FA3",
+      accentHover: "#09788A",
+      buttonText: "#FFFFFF",
+      focusRing: "#22B8CF",
+      statusSuccess: "#12976F",
+      statusPartial: "#C77C08",
+      statusFailed: "#D2333B",
+      statusRunning: "#0B8FA3",
+      statusPending: "#8793A0",
+      errorBoxBg: "#FDF2F2",
+      errorBoxBorder: "#EDB4B7",
+      errorBoxText: "#9B1C22"
+    },
+    surface: {
+      cardOpacity: 0.86,
+      cardBlurPx: 12,
+      cardRadiusPx: 4
+    },
+    fonts: {
+      ...DEFAULT_FONTS,
+      display: "'DIN Alternate', Bahnschrift, Barlow, 'Noto Sans SC', system-ui, -apple-system, sans-serif"
+    },
+    background: {
+      type: "html",
+      color: { value: "linear-gradient(160deg, #F4F6F8 0%, #E6EBF0 100%)" },
+      image: { src: "", fit: "cover", position: "center", blurPx: 0 },
+      html: { preset: "helix-lab", file: "", inlineHtml: "" },
+      overlayColor: "#EEF1F4",
+      overlayOpacity: 0.12,
+      respectReducedMotion: true
+    },
+    agentIcons: {
+      sizePx: 44,
+      radiusPx: 6,
+      byAdapter: {
+        onedragon: "/icons/themes/helix-lab/onedragon.svg",
+        bettergi: "/icons/themes/helix-lab/bettergi.svg",
+        maaend: "/icons/themes/helix-lab/maaend.svg",
+        generic: "/icons/themes/helix-lab/generic.svg",
+        custom: "/icons/themes/helix-lab/custom.svg"
+      },
+      bySlug: {}
+    }
   }
 };
 

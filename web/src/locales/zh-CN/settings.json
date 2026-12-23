@@ -38,6 +38,7 @@
       "cyber-neon": "赛博霓虹",
       "tactical-glass": "战术毛玻璃",
       "warm-paper-light": "暖纸浅色",
+      "helix-lab": "螺旋实验室",
       "custom": "自定义"
     },
     "colorsTitle": "元素与组件配色",
@@ -105,6 +106,7 @@
       "starfield": "星空",
       "cyber-grid": "赛博网格",
       "floating-orbs": "漂浮光球",
+      "helix-lab": "螺旋实验室",
       "none": "无"
     },
     "bgHtmlUpload": "上传 HTML 文件",

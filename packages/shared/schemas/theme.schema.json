@@ -19,6 +19,7 @@
             "cyber-neon",
             "tactical-glass",
             "warm-paper-light",
+            "helix-lab",
             "custom"
           ],
           "default": "midnight-slate"
@@ -309,6 +310,7 @@
                     "starfield",
                     "cyber-grid",
                     "floating-orbs",
+                    "helix-lab",
                     "none"
                   ],
                   "default": "aurora"

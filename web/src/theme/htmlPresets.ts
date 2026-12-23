@@ -1,4 +1,17 @@
 import type { HtmlBackgroundPreset, ThemeConfig } from "@game-dashboard/shared";
+import helixLabHtml from "./presets/helix-lab.html?raw";
+
+const GA_CONFIG_PATTERN = /\/\*GA_CONFIG\*\/[\s\S]*?\/\*END_GA_CONFIG\*\//;
+
+/**
+ * Injects the active palette into a standalone preset HTML file. The file keeps working on
+ * its own (with baked-in defaults) and also listens for `ga-theme-update` messages.
+ */
+function injectPresetConfig(html: string, config: Record<string, string | boolean>): string {
+  // JSON.stringify output is safe inside a <script> as long as "</" cannot appear.
+  const json = JSON.stringify(config).replace(/</g, "\\u003c");
+  return html.replace(GA_CONFIG_PATTERN, `/*GA_CONFIG*/${json}/*END_GA_CONFIG*/`);
+}
 
 const THEME_SYNC_SCRIPT = `
 <script>
@@ -71,6 +84,17 @@ export function buildPresetHtml(
       @keyframes float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-36px); } }
       ${reduced}
     </style></head><body><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>${THEME_SYNC_SCRIPT}</body></html>`;
+  }
+
+  if (preset === "helix-lab") {
+    return injectPresetConfig(helixLabHtml, {
+      bg,
+      ink: theme.colors.textPrimary,
+      accent,
+      warn: theme.colors.statusPartial,
+      muted: theme.colors.textMuted,
+      respectReducedMotion: theme.background.respectReducedMotion
+    });
   }
 
   return `<!doctype html><html><body style="margin:0;background:${bg};"></body></html>`;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Helix Lab theme icon: original geometric artwork -->
+  <defs>
+    <linearGradient id="hl-bettergi-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E4EAEF"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="6" fill="url(#hl-bettergi-bg)" stroke="#BFC9D3" stroke-width="1.5"/>
+  <path d="M6 13V6H13M51 6H58V13M58 51V58H51M13 58H6V51" stroke="#10151B" stroke-width="1.6"/>
+  <path d="M48 56L52 52M52 56L56 52" stroke="#D98A0B" stroke-width="2"/>
+  <circle cx="32" cy="31" r="18" stroke="#10151B" stroke-width="1.6" stroke-dasharray="2 3"/>
+  <path d="M32 12L36 27L51 31L36 35L32 50L28 35L13 31L28 27Z" fill="#0E9FB5"/>
+  <path d="M32 12L36 27L32 31Z M51 31L36 35L32 31Z M32 50L28 35L32 31Z M13 31L28 27L32 31Z" fill="#0A7C8E"/>
+  <circle cx="32" cy="31" r="3" fill="#FFFFFF" stroke="#10151B" stroke-width="1.6"/>
+  <rect x="10" y="53" width="14" height="3" fill="#0E9FB5"/>
+</svg>

@@ -38,6 +38,7 @@
       "cyber-neon": "Cyber Neon",
       "tactical-glass": "Tactical Glass",
       "warm-paper-light": "Warm Paper Light",
+      "helix-lab": "Helix Lab",
       "custom": "Custom"
     },
     "colorsTitle": "Element & Component Colors",
@@ -105,6 +106,7 @@
       "starfield": "Starfield",
       "cyber-grid": "Cyber Grid",
       "floating-orbs": "Floating Orbs",
+      "helix-lab": "Helix Lab",
       "none": "None"
     },
     "bgHtmlUpload": "Upload HTML File",

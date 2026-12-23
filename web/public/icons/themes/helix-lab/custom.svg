@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Helix Lab theme icon: original geometric artwork -->
+  <defs>
+    <linearGradient id="hl-custom-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E4EAEF"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="6" fill="url(#hl-custom-bg)" stroke="#BFC9D3" stroke-width="1.5"/>
+  <path d="M6 13V6H13M51 6H58V13M58 51V58H51M13 58H6V51" stroke="#10151B" stroke-width="1.6"/>
+  <path d="M48 56L52 52M52 56L56 52" stroke="#D98A0B" stroke-width="2"/>
+  <path d="M27 12H37M28.5 12V25L17.5 45C16.4 47 17.8 49 20 49H44C46.2 49 47.6 47 46.5 45L35.5 25V12" stroke="#10151B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M22.5 38H41.5L45 44.6C45.6 45.8 44.8 47 43.5 47H20.5C19.2 47 18.4 45.8 19 44.6Z" fill="#0E9FB5"/>
+  <circle cx="29" cy="42" r="1.6" fill="#FFFFFF"/>
+  <circle cx="35" cy="40.5" r="1.1" fill="#FFFFFF"/>
+  <path d="M35.5 18H39M35.5 22H38" stroke="#10151B" stroke-width="1.4"/>
+  <rect x="10" y="53" width="14" height="3" fill="#0E9FB5"/>
+</svg>

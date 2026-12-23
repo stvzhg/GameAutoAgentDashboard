@@ -40,6 +40,7 @@ When adding a new widget (e.g., resin/battery chip or server tag), place it insi
 - **Theme schema:** Edit `packages/shared/src/theme.ts`, then run `npm run schema:generate` so `packages/shared/schemas/theme.schema.json` stays in sync (`npm run schema:check` enforces this).
 - **Per-agent icons:** Default game icons live under `web/public/icons/games/*.svg` (`44px` default card size, `32–56px` configurable). Override by adapter (`agentIcons.byAdapter`) or by card slug (`agentIcons.bySlug`) via Settings → Appearance or `/data/theme.json`, or upload custom icons to `/data/themes/icons/`.
 - **Adding a built-in preset:** Add a validated entry to `BUILTIN_THEME_PRESETS` in `packages/shared/src/theme.ts`.
+- **Larger built-in HTML backgrounds:** Keep them as standalone files under `web/src/theme/presets/*.html` (imported with Vite `?raw`, see `helix-lab.html`). Declare palette defaults inside a `/*GA_CONFIG*/{...}/*END_GA_CONFIG*/` block; `buildPresetHtml()` swaps in the active theme colors, and the file still works when uploaded on its own as a custom background. Theme-specific agent icons go under `web/public/icons/themes/<preset>/` and must be original artwork.
 - **Authoring a custom HTML animation background:**
   - Runs inside `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer">` (**no `allow-same-origin`**).
   - Should be self-contained HTML/CSS/JS with no required external CDNs.
