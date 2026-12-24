@@ -85,6 +85,16 @@ function parseRetransmitter(
 
   if (runObj) {
     const rawTasks = Array.isArray(runObj.tasks) ? runObj.tasks : [];
+    const rawOutcome = extractStringField(runObj, ["outcome", "status"]);
+    const explicitStatus = mapStatusString(rawOutcome);
+    const isInterrupted =
+      rawOutcome?.toLowerCase() === "interrupted" || runObj.partial === true;
+
+    let status: RunStatus = explicitStatus !== "unknown" ? explicitStatus : "success";
+    if (status === "success" && runObj.partial === true) {
+      status = "partial";
+    }
+
     const tasks: NormalizedTask[] = [];
     const errors: string[] = [];
 
@@ -92,7 +102,12 @@ function parseRetransmitter(
       const rec = asRecord(item);
       if (!rec) continue;
       const name = extractStringField(rec, ["name", "taskName", "title"]) ?? "Task";
-      const status = mapTaskStatusString(extractStringField(rec, ["status", "outcome", "state"]));
+      let taskStatus = mapTaskStatusString(extractStringField(rec, ["status", "outcome", "state"]));
+      // A run.summary represents an ended run, so no task inside it should remain stuck in "running"
+      if (taskStatus === "running") {
+        taskStatus =
+          status === "success" ? "success" : status === "failed" ? "failed" : "warning";
+      }
       const errorMsg = extractStringField(rec, ["error", "errorMessage", "reason"]);
       const rawDetail = extractStringField(rec, ["detail", "message"]);
       const detail = rawDetail ? stripHtmlToPlainText(rawDetail) : undefined;
@@ -102,27 +117,51 @@ function parseRetransmitter(
           : typeof rec.durationSec === "number"
             ? rec.durationSec
             : undefined;
-      tasks.push({ name, status, detail, errorMessage: errorMsg, durationSec });
-      if (status === "failed") {
+      tasks.push({ name, status: taskStatus, detail, errorMessage: errorMsg, durationSec });
+      if (taskStatus === "failed") {
         errors.push(errorMsg ? `${name}: ${errorMsg}` : name);
       }
     }
 
-    const rawOutcome = extractStringField(runObj, ["outcome", "status"]);
-    const explicitStatus = mapStatusString(rawOutcome);
-    let status: RunStatus = explicitStatus !== "unknown" ? explicitStatus : "success";
-    if (status === "success" && runObj.partial === true) {
-      status = "partial";
-    }
     if (status === "success" && tasks.some((t) => t.status === "failed")) {
       status = tasks.some((t) => t.status === "success") ? "partial" : "failed";
     }
 
+    // For interrupted/partial summaries without durationSeconds (often flushed hours later on reconnect),
+    // anchor occurredAt to the last log or startedAt so it lands on the actual execution day.
+    let effectiveOccurredAt = occurredAt;
     let durationSec: number | undefined;
+    const rawLogs = Array.isArray(runObj.logs) ? runObj.logs : [];
+    let lastLogIso: string | undefined;
+    for (const logItem of rawLogs) {
+      const logRec = asRecord(logItem);
+      const ts = extractStringField(logRec, ["timestamp"]);
+      if (ts && !Number.isNaN(Date.parse(ts))) {
+        if (!lastLogIso || Date.parse(ts) > Date.parse(lastLogIso)) {
+          lastLogIso = new Date(Date.parse(ts)).toISOString();
+        }
+      }
+    }
+
     if (typeof runObj.durationSeconds === "number" && Number.isFinite(runObj.durationSeconds)) {
       durationSec = Math.max(0, Math.round(runObj.durationSeconds));
     } else if (typeof runObj.durationSec === "number" && Number.isFinite(runObj.durationSec)) {
       durationSec = Math.max(0, Math.round(runObj.durationSec));
+    } else if (isInterrupted) {
+      const startIso =
+        typeof runObj.startedAt === "string" && !Number.isNaN(Date.parse(runObj.startedAt))
+          ? new Date(Date.parse(runObj.startedAt)).toISOString()
+          : undefined;
+      if (lastLogIso) {
+        effectiveOccurredAt = lastLogIso;
+      } else if (startIso) {
+        effectiveOccurredAt = startIso;
+      }
+      if (startIso && lastLogIso) {
+        durationSec = Math.max(0, Math.round((Date.parse(lastLogIso) - Date.parse(startIso)) / 1000));
+      } else {
+        durationSec = 0;
+      }
     } else if (typeof runObj.startedAt === "string" && typeof runObj.finishedAt === "string") {
       const startMs = Date.parse(runObj.startedAt);
       const endMs = Date.parse(runObj.finishedAt);
@@ -139,10 +178,7 @@ function parseRetransmitter(
       errorMessage = errors.join(" | ");
     } else if (status === "failed") {
       errorMessage = summarizeCleanText(rawContent, 1, 200) || "MaaEnd run failed";
-    } else if (
-      status === "partial" &&
-      (runObj.partial === true || rawOutcome?.toLowerCase() === "interrupted")
-    ) {
+    } else if (status === "partial" && isInterrupted) {
       errorMessage = summarizeCleanText(rawContent, 1, 200) || "MaaEnd run interrupted";
     }
 
@@ -150,7 +186,7 @@ function parseRetransmitter(
       kind: "run_snapshot",
       externalEventId,
       externalRunId: extractStringField(runObj, ["id", "runId"]) ?? topRunId,
-      occurredAt,
+      occurredAt: effectiveOccurredAt,
       status,
       summary: summaryText,
       errorMessage,

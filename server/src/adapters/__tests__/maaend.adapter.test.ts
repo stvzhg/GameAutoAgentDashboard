@@ -167,5 +167,32 @@ describe("maaEndAdapter", () => {
     expect(interrupted.status).toBe("partial");
     expect(interrupted.durationSec).toBe(73);
     expect(interrupted.errorMessage).toContain("连接中断");
+    expect(interrupted.tasks?.[1]?.status).toBe("warning");
+
+    // Delayed interrupted flush without durationSeconds should anchor to actual execution time, not next-day reconnect
+    const delayedInterrupted = maaEndAdapter.normalize(
+      makePost({
+        id: "run-delayed-1",
+        type: "run.summary",
+        timestamp: "2026-12-23T21:32:22.000Z",
+        instanceId: "inst-1",
+        instanceName: "Profile A",
+        level: "interrupted",
+        runId: "run-delayed-1",
+        content: "Profile A · 连接中断",
+        run: {
+          id: "run-delayed-1",
+          outcome: "interrupted",
+          startedAt: "2026-12-23T12:27:21.000Z",
+          finishedAt: "2026-12-23T21:32:22.000Z",
+          partial: true,
+          tasks: [{ name: "TaskTwo", status: "running" }],
+          logs: [{ timestamp: "2026-12-23T12:27:25.000Z", type: "info", message: "Started" }]
+        }
+      })
+    );
+    expect(delayedInterrupted.occurredAt).toBe("2026-12-23T12:27:25.000Z");
+    expect(delayedInterrupted.durationSec).toBe(4);
+    expect(delayedInterrupted.tasks?.[0]?.status).toBe("warning");
   });
 });

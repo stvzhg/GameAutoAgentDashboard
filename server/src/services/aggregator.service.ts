@@ -236,13 +236,18 @@ export class AggregatorService {
         for (const task of incoming) {
           const found = existing.find((e) => e.taskName === task.name);
           if (found) {
+            // Never downgrade an already-succeeded task back to running or warning from a stale/interrupted event
+            const effectiveStatus =
+              found.status === "success" && (task.status === "running" || task.status === "warning")
+                ? found.status
+                : task.status;
             const nextTaskError =
-              task.status === "success" || task.status === "skipped"
+              effectiveStatus === "success" || effectiveStatus === "skipped"
                 ? null
                 : (task.errorMessage ?? found.errorMessage);
             updateStmt.run(
               task.taskKey ?? found.taskKey,
-              task.status,
+              effectiveStatus,
               task.detail ?? found.detail,
               nextTaskError,
               task.durationSec ?? found.durationSec,
@@ -265,6 +270,14 @@ export class AggregatorService {
             nextOrder += 1;
           }
         }
+      };
+
+      const finalizeRunningTasks = (runId: string, finalStatus: RunStatus): void => {
+        const resolvedStatus: TaskStatus =
+          finalStatus === "success" ? "success" : finalStatus === "failed" ? "failed" : "warning";
+        sqlite
+          .prepare("UPDATE execution_tasks SET status = ?, updated_at = ? WHERE run_id = ? AND status = 'running'")
+          .run(resolvedStatus, event.occurredAt, runId);
       };
 
       const findTargetRun = (includeCrossDayRunningFallback: boolean): ExecutionRunRow | undefined => {
@@ -327,6 +340,7 @@ export class AggregatorService {
           const durationSec = Math.max(spanSec, incomingDuration, existing.durationSec ?? 0);
           const explicitStatus = event.status === "unknown" ? undefined : event.status;
           const finalStatus = rollupStatus(explicitStatus, childTasks, event.errorMessage ?? null);
+          finalizeRunningTasks(existing.id, finalStatus);
           const nextError = computeRunErrorMessage(
             existing.errorMessage,
             event.errorMessage ?? null,
@@ -587,6 +601,7 @@ export class AggregatorService {
       const mergedStartedAt = earliestIso(active.startedAt, event.occurredAt);
       const mergedFinishedAt = latestIso(active.finishedAt, event.occurredAt);
       const finalStatus = rollupStatus(event.status, childTasks, event.errorMessage ?? null);
+      finalizeRunningTasks(active.id, finalStatus);
       const nextError = computeRunErrorMessage(
         active.errorMessage,
         event.errorMessage ?? null,
