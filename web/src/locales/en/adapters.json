@@ -10,6 +10,7 @@
     "events": {
       "notify_test": "Test Notification",
       "domain": "Auto Domain",
+      "group": "Config Group",
       "tcg": "Genius Invokation TCG",
       "album": "Auto Rhythm",
       "task_error": "Task Error",

@@ -119,4 +119,53 @@ describe("maaEndAdapter", () => {
     expect(mixedRun.status).toBe("partial");
     expect(mixedRun.tasks?.[2]?.status).toBe("skipped");
   });
+
+  it("extracts runId, durationSeconds, interrupted outcome, and strips inline HTML from Retransmitter payloads", () => {
+    const htmlLog = maaEndAdapter.normalize(
+      makePost({
+        id: "log-html-1",
+        type: "log",
+        timestamp: "2026-12-23T12:19:05.000Z",
+        instanceId: "inst-1",
+        instanceName: "Profile A",
+        level: "focus",
+        runId: "run-abc-123",
+        content:
+          '<div style="color:#00bfff;">获得以下物品：</div><div><span><img src="data:image/png;base64,AAAA" /><span>素材 ×1</span></span></div>'
+      })
+    );
+    expect(htmlLog.kind).toBe("task_update");
+    expect(htmlLog.externalRunId).toBe("run-abc-123");
+    expect(htmlLog.summary).not.toContain("<div");
+    expect(htmlLog.summary).not.toContain("base64");
+    expect(htmlLog.summary).toContain("素材 ×1");
+
+    const interrupted = maaEndAdapter.normalize(
+      makePost({
+        id: "run-abc-123",
+        type: "run.summary",
+        timestamp: "2026-12-23T12:20:00.000Z",
+        instanceId: "inst-1",
+        instanceName: "Profile A",
+        level: "interrupted",
+        runId: "run-abc-123",
+        content: "Profile A · 连接中断\r\n本轮起点未完整捕获",
+        run: {
+          id: "run-abc-123",
+          outcome: "interrupted",
+          durationSeconds: 73,
+          partial: true,
+          tasks: [
+            { name: "TaskOne", status: "succeeded" },
+            { name: "TaskTwo", status: "running" }
+          ]
+        }
+      })
+    );
+    expect(interrupted.kind).toBe("run_snapshot");
+    expect(interrupted.externalRunId).toBe("run-abc-123");
+    expect(interrupted.status).toBe("partial");
+    expect(interrupted.durationSec).toBe(73);
+    expect(interrupted.errorMessage).toContain("连接中断");
+  });
 });

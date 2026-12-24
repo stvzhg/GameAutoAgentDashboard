@@ -102,7 +102,7 @@ function rollupStatus(
 
   if (failedTasks > 0 && passedTasks > 0) return "partial";
   if (failedTasks > 0 && passedTasks === 0) return "failed";
-  if (eventStatus === "failed") return "failed";
+  if (eventStatus === "failed") return passedTasks > 0 ? "partial" : "failed";
   if (eventStatus === "partial") return "partial";
   if (errorMessage && tasks.length === 0) return "failed";
   return "success";
@@ -113,6 +113,71 @@ function computeDurationSec(startedAt: string, finishedAt: string): number {
   const end = Date.parse(finishedAt);
   if (Number.isNaN(start) || Number.isNaN(end)) return 0;
   return Math.max(0, Math.round((end - start) / 1000));
+}
+
+function earliestIso(a: string, b: string): string {
+  const ma = Date.parse(a);
+  const mb = Date.parse(b);
+  if (Number.isNaN(ma)) return b;
+  if (Number.isNaN(mb)) return a;
+  return ma <= mb ? a : b;
+}
+
+function latestIso(a: string | null, b: string): string {
+  if (!a) return b;
+  const ma = Date.parse(a);
+  const mb = Date.parse(b);
+  if (Number.isNaN(ma)) return b;
+  if (Number.isNaN(mb)) return a;
+  return ma >= mb ? a : b;
+}
+
+function mergeMetricsJson(
+  existingJson: string,
+  incoming?: Record<string, string | number>
+): string {
+  try {
+    const existing = JSON.parse(existingJson) as Record<string, string | number>;
+    return JSON.stringify({ ...existing, ...(incoming ?? {}) });
+  } catch {
+    return JSON.stringify(incoming ?? {});
+  }
+}
+
+function computeRunErrorMessage(
+  existingError: string | null,
+  incomingError: string | null,
+  tasks: ExecutionTaskRow[],
+  nextStatus: RunStatus,
+  isFinalizing: boolean
+): string | null {
+  if (nextStatus === "success") return null;
+
+  const parts: string[] = [];
+  const pushUnique = (msg: string | null | undefined): void => {
+    const trimmed = msg?.trim();
+    if (!trimmed) return;
+    if (!parts.some((p) => p.includes(trimmed))) {
+      parts.push(trimmed);
+    }
+  };
+
+  for (const t of tasks) {
+    if (t.status === "failed" && t.errorMessage) {
+      pushUnique(t.errorMessage);
+    }
+  }
+  pushUnique(incomingError);
+
+  if (parts.length === 0 && existingError) {
+    const isStaleTimeout =
+      isFinalizing && existingError.includes("Session timed out waiting for completion event");
+    if (!isStaleTimeout) {
+      pushUnique(existingError);
+    }
+  }
+
+  return parts.length > 0 ? parts.join(" | ") : null;
 }
 
 export interface AggregateResult {
@@ -171,11 +236,15 @@ export class AggregatorService {
         for (const task of incoming) {
           const found = existing.find((e) => e.taskName === task.name);
           if (found) {
+            const nextTaskError =
+              task.status === "success" || task.status === "skipped"
+                ? null
+                : (task.errorMessage ?? found.errorMessage);
             updateStmt.run(
               task.taskKey ?? found.taskKey,
               task.status,
               task.detail ?? found.detail,
-              task.errorMessage ?? found.errorMessage,
+              nextTaskError,
               task.durationSec ?? found.durationSec,
               event.occurredAt,
               found.id
@@ -198,27 +267,40 @@ export class AggregatorService {
         }
       };
 
-      const findActiveRun = (): ExecutionRunRow | undefined => {
+      const findTargetRun = (includeCrossDayRunningFallback: boolean): ExecutionRunRow | undefined => {
         if (event.externalRunId) {
           const raw = sqlite
             .prepare(
-              "SELECT * FROM execution_runs WHERE source_id = ? AND external_run_id = ? ORDER BY created_at DESC LIMIT 1"
+              "SELECT * FROM execution_runs WHERE source_id = ? AND external_run_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1"
             )
             .get(source.id, event.externalRunId) as Record<string, unknown> | undefined;
           if (raw) return mapRawExecutionRun(raw);
         }
 
-        const rawRunning = sqlite
+        const rawSameDay = sqlite
           .prepare(
-            "SELECT * FROM execution_runs WHERE source_id = ? AND status = 'running' ORDER BY created_at DESC LIMIT 1"
+            "SELECT * FROM execution_runs WHERE source_id = ? AND game_day = ? ORDER BY created_at DESC, rowid DESC LIMIT 1"
           )
-          .get(source.id) as Record<string, unknown> | undefined;
+          .get(source.id, gameDay) as Record<string, unknown> | undefined;
+        if (rawSameDay) return mapRawExecutionRun(rawSameDay);
 
-        if (rawRunning) {
-          const latestRunning = mapRawExecutionRun(rawRunning);
-          const ageMs = Date.parse(event.occurredAt) - Date.parse(latestRunning.startedAt);
-          if (Number.isNaN(ageMs) || ageMs <= source.sessionTimeoutMin * 60 * 1000) {
-            return latestRunning;
+        if (includeCrossDayRunningFallback) {
+          const rawRunning = sqlite
+            .prepare(
+              "SELECT * FROM execution_runs WHERE source_id = ? AND status = 'running' ORDER BY created_at DESC, rowid DESC LIMIT 1"
+            )
+            .get(source.id) as Record<string, unknown> | undefined;
+
+          if (rawRunning) {
+            const latestRunning = mapRawExecutionRun(rawRunning);
+            const ageMs = Date.parse(event.occurredAt) - Date.parse(latestRunning.startedAt);
+            if (
+              !Number.isNaN(ageMs) &&
+              ageMs >= -5 * 60 * 1000 &&
+              ageMs <= source.sessionTimeoutMin * 60 * 1000
+            ) {
+              return latestRunning;
+            }
           }
         }
 
@@ -226,8 +308,56 @@ export class AggregatorService {
       };
 
       if (event.kind === "run_snapshot") {
-        const runId = crypto.randomUUID();
         const tasksList = event.tasks ?? [];
+        const incomingDuration = event.durationSec ?? 0;
+        const incomingStartedAt =
+          incomingDuration > 0
+            ? new Date(Date.parse(event.occurredAt) - incomingDuration * 1000).toISOString()
+            : event.occurredAt;
+
+        const existing = findTargetRun(false);
+        if (existing) {
+          if (tasksList.length > 0) {
+            upsertTasks(existing.id, tasksList);
+          }
+          const childTasks = getTasksForRun(existing.id);
+          const mergedStartedAt = earliestIso(existing.startedAt, incomingStartedAt);
+          const mergedFinishedAt = latestIso(existing.finishedAt, event.occurredAt);
+          const spanSec = computeDurationSec(mergedStartedAt, mergedFinishedAt);
+          const durationSec = Math.max(spanSec, incomingDuration, existing.durationSec ?? 0);
+          const explicitStatus = event.status === "unknown" ? undefined : event.status;
+          const finalStatus = rollupStatus(explicitStatus, childTasks, event.errorMessage ?? null);
+          const nextError = computeRunErrorMessage(
+            existing.errorMessage,
+            event.errorMessage ?? null,
+            childTasks,
+            finalStatus,
+            true
+          );
+
+          sqlite
+            .prepare(`
+              UPDATE execution_runs
+              SET external_run_id = ?, status = ?, summary = ?, error_message = ?, metrics_json = ?, screenshot_path = ?, started_at = ?, finished_at = ?, duration_sec = ?
+              WHERE id = ?
+            `)
+            .run(
+              event.externalRunId ?? existing.externalRunId,
+              finalStatus,
+              event.summary ?? existing.summary,
+              nextError,
+              mergeMetricsJson(existing.metricsJson, event.metrics),
+              screenshotFilename ?? existing.screenshotPath,
+              mergedStartedAt,
+              mergedFinishedAt,
+              durationSec,
+              existing.id
+            );
+
+          return { runId: existing.id, status: finalStatus, finalized: true };
+        }
+
+        const runId = crypto.randomUUID();
         const failedTasks = tasksList.filter((t) => t.status === "failed").length;
         const passedTasks = tasksList.filter((t) => t.status === "success").length;
         let status: RunStatus = event.status ?? "success";
@@ -236,11 +366,6 @@ export class AggregatorService {
           else if (failedTasks > 0 || event.errorMessage) status = "failed";
           else status = "success";
         }
-        const durationSec = event.durationSec ?? 0;
-        const startedAt =
-          durationSec > 0
-            ? new Date(Date.parse(event.occurredAt) - durationSec * 1000).toISOString()
-            : event.occurredAt;
 
         sqlite
           .prepare(`
@@ -257,9 +382,9 @@ export class AggregatorService {
             event.errorMessage ?? null,
             JSON.stringify(event.metrics ?? {}),
             screenshotFilename,
-            startedAt,
+            incomingStartedAt,
             event.occurredAt,
-            durationSec,
+            incomingDuration,
             nowIso
           );
 
@@ -271,9 +396,10 @@ export class AggregatorService {
       }
 
       if (event.kind === "run_start") {
+        // Supersede stale running sessions from previous game days only
         const staleRows = sqlite
-          .prepare("SELECT * FROM execution_runs WHERE source_id = ? AND status = 'running'")
-          .all(source.id) as Array<Record<string, unknown>>;
+          .prepare("SELECT * FROM execution_runs WHERE source_id = ? AND status = 'running' AND game_day != ?")
+          .all(source.id, gameDay) as Array<Record<string, unknown>>;
 
         for (const staleRaw of staleRows) {
           const stale = mapRawExecutionRun(staleRaw);
@@ -292,6 +418,26 @@ export class AggregatorService {
               stale.errorMessage ?? "Session superseded by new run start",
               stale.id
             );
+        }
+
+        const existing = findTargetRun(false);
+        if (existing) {
+          sqlite
+            .prepare(`
+              UPDATE execution_runs
+              SET external_run_id = ?, status = 'running', summary = ?, metrics_json = ?, screenshot_path = ?, started_at = ?
+              WHERE id = ?
+            `)
+            .run(
+              event.externalRunId ?? existing.externalRunId,
+              event.summary ?? existing.summary,
+              mergeMetricsJson(existing.metricsJson, event.metrics),
+              screenshotFilename ?? existing.screenshotPath,
+              earliestIso(existing.startedAt, event.occurredAt),
+              existing.id
+            );
+
+          return { runId: existing.id, status: "running", finalized: false };
         }
 
         const runId = crypto.randomUUID();
@@ -320,7 +466,7 @@ export class AggregatorService {
       }
 
       if (event.kind === "task_update") {
-        let active = findActiveRun();
+        let active = findTargetRun(true);
         if (!active) {
           const runId = crypto.randomUUID();
           sqlite
@@ -353,40 +499,57 @@ export class AggregatorService {
           upsertTasks(active.id, event.tasks);
         }
 
-        const mergedMetrics = (() => {
-          try {
-            const existing = JSON.parse(active.metricsJson) as Record<string, string | number>;
-            return { ...existing, ...(event.metrics ?? {}) };
-          } catch {
-            return event.metrics ?? {};
-          }
-        })();
+        const childTasks = getTasksForRun(active.id);
+        const mergedStartedAt = earliestIso(active.startedAt, event.occurredAt);
+        const hasIncomingRunning = (event.tasks ?? []).some((t) => t.status === "running");
 
-        const nextError = event.errorMessage
-          ? active.errorMessage && !active.errorMessage.includes(event.errorMessage)
-            ? `${active.errorMessage} | ${event.errorMessage}`
-            : event.errorMessage
-          : active.errorMessage;
+        let nextStatus: RunStatus = "running";
+        let finalized = false;
+        let nextFinishedAt = active.finishedAt;
+        let nextDurationSec = active.durationSec;
+
+        if (active.status !== "running" && !hasIncomingRunning) {
+          finalized = true;
+          nextFinishedAt = latestIso(active.finishedAt, event.occurredAt);
+          nextDurationSec = Math.max(
+            computeDurationSec(mergedStartedAt, nextFinishedAt),
+            active.durationSec ?? 0
+          );
+          nextStatus = rollupStatus(undefined, childTasks, event.errorMessage ?? null);
+        }
+
+        const nextError = computeRunErrorMessage(
+          active.errorMessage,
+          event.errorMessage ?? null,
+          childTasks,
+          nextStatus,
+          finalized
+        );
 
         sqlite
           .prepare(`
             UPDATE execution_runs
-            SET summary = ?, error_message = ?, metrics_json = ?, screenshot_path = ?
+            SET external_run_id = ?, status = ?, summary = ?, error_message = ?, metrics_json = ?, screenshot_path = ?, started_at = ?, finished_at = ?, duration_sec = ?
             WHERE id = ?
           `)
           .run(
+            active.externalRunId ?? event.externalRunId ?? null,
+            nextStatus,
             event.summary ?? active.summary,
             nextError,
-            JSON.stringify(mergedMetrics),
+            mergeMetricsJson(active.metricsJson, event.metrics),
             screenshotFilename ?? active.screenshotPath,
+            mergedStartedAt,
+            nextFinishedAt,
+            nextDurationSec,
             active.id
           );
 
-        return { runId: active.id, status: "running", finalized: false };
+        return { runId: active.id, status: nextStatus, finalized };
       }
 
       // run_end
-      let active = findActiveRun();
+      const active = findTargetRun(true);
       if (!active) {
         const runId = crypto.randomUUID();
         const status = event.status ?? (event.errorMessage ? "failed" : "success");
@@ -407,7 +570,7 @@ export class AggregatorService {
             screenshotFilename,
             event.occurredAt,
             event.occurredAt,
-            0,
+            event.durationSec ?? 0,
             nowIso
           );
         if (event.tasks && event.tasks.length > 0) {
@@ -421,27 +584,36 @@ export class AggregatorService {
       }
 
       const childTasks = getTasksForRun(active.id);
-      const nextError = event.errorMessage
-        ? active.errorMessage && !active.errorMessage.includes(event.errorMessage)
-          ? `${active.errorMessage} | ${event.errorMessage}`
-          : event.errorMessage
-        : active.errorMessage;
-
-      const finalStatus = rollupStatus(event.status, childTasks, nextError);
-      const durationSec = event.durationSec ?? computeDurationSec(active.startedAt, event.occurredAt);
+      const mergedStartedAt = earliestIso(active.startedAt, event.occurredAt);
+      const mergedFinishedAt = latestIso(active.finishedAt, event.occurredAt);
+      const finalStatus = rollupStatus(event.status, childTasks, event.errorMessage ?? null);
+      const nextError = computeRunErrorMessage(
+        active.errorMessage,
+        event.errorMessage ?? null,
+        childTasks,
+        finalStatus,
+        true
+      );
+      const durationSec = Math.max(
+        event.durationSec ?? computeDurationSec(mergedStartedAt, mergedFinishedAt),
+        active.durationSec ?? 0
+      );
 
       sqlite
         .prepare(`
           UPDATE execution_runs
-          SET status = ?, summary = ?, error_message = ?, screenshot_path = ?, finished_at = ?, duration_sec = ?
+          SET external_run_id = ?, status = ?, summary = ?, error_message = ?, metrics_json = ?, screenshot_path = ?, started_at = ?, finished_at = ?, duration_sec = ?
           WHERE id = ?
         `)
         .run(
+          event.externalRunId ?? active.externalRunId,
           finalStatus,
           event.summary ?? active.summary,
           nextError,
+          mergeMetricsJson(active.metricsJson, event.metrics),
           screenshotFilename ?? active.screenshotPath,
-          event.occurredAt,
+          mergedStartedAt,
+          mergedFinishedAt,
           durationSec,
           active.id
         );

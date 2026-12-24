@@ -7,12 +7,14 @@ import {
   type WebhookAdapter
 } from "./types.js";
 
-const SUCCESS_LIST_RE = /^(?:执行成功|成功任务|已完成|Succeeded?|Passed?)\s*[:：]\s*(.+)$/i;
-const FAILURE_LIST_RE = /^(?:执行失败|失败任务|异常任务|Failed?)\s*[:：]\s*(.+)$/i;
+const SUCCESS_LIST_RE = /^(?:执行成功|成功任务|成功指令|已完成|Succeeded?|Passed?)\s*[:：]\s*(.+)$/i;
+const FAILURE_LIST_RE = /^(?:执行失败|失败任务|失败指令|异常任务|Failed?)\s*[:：]\s*(.+)$/i;
+const SKIPPED_LIST_RE = /^(?:跳过任务|跳过指令|未运行任务|未运行指令|已跳过|Skipped?)\s*[:：]\s*(.+)$/i;
 const BATTERY_RE = /(?:当前)?(?:电量|体力|Battery)\s*[:：]\s*(\d+\s*\/\s*\d+)/i;
 const TEST_RE = /(?:测试推送|测试通知|webhook\s*test|\bping\b)/i;
-const FATAL_WORD_RE = /(?:执行失败|运行失败|异常|错误|超时|\berror\b|\bfailed\b|\bexception\b)/i;
+const FATAL_WORD_RE = /(?:全部失败|部分失败|执行失败|运行失败|启动失败|异常|错误|超时|失败❌|❌|\berror\b|\bfailed\b|\bexception\b)/i;
 const PAREN_REASON_RE = /^(.+?)[（(]([^）)]+)[）)]$/;
+const LEADING_DECORATION_RE = /^(?:[-*•]\s*)?(?:✅|✓|❌|✗|⚠️|⚠|⏭️|⏭|\[OK\]|\[SUCCESS\]|\[FAIL\]|\[FAILED\]|\[ERR\]|\[ERROR\]|\[WARN\]|\[WARNING\]|\[SKIP\]|\[SKIPPED\])\s*/i;
 
 function splitTaskItems(raw: string): string[] {
   return raw
@@ -67,7 +69,9 @@ export const oneDragonAdapter: WebhookAdapter = {
         metrics.battery = batteryMatch[1].replace(/\s+/g, "");
       }
 
-      const successMatch = SUCCESS_LIST_RE.exec(line);
+      const unwrapped = line.replace(LEADING_DECORATION_RE, "").trim();
+
+      const successMatch = SUCCESS_LIST_RE.exec(unwrapped);
       if (successMatch?.[1]) {
         for (const item of splitTaskItems(successMatch[1])) {
           upsertTask(tasks, { name: item, status: "success" });
@@ -75,7 +79,7 @@ export const oneDragonAdapter: WebhookAdapter = {
         continue;
       }
 
-      const failureMatch = FAILURE_LIST_RE.exec(line);
+      const failureMatch = FAILURE_LIST_RE.exec(unwrapped);
       if (failureMatch?.[1]) {
         for (const item of splitTaskItems(failureMatch[1])) {
           const reasonMatch = PAREN_REASON_RE.exec(item);
@@ -87,6 +91,14 @@ export const oneDragonAdapter: WebhookAdapter = {
             errorMessage: reason
           });
           errors.push(reason ? `${taskName}: ${reason}` : taskName);
+        }
+        continue;
+      }
+
+      const skippedMatch = SKIPPED_LIST_RE.exec(unwrapped);
+      if (skippedMatch?.[1]) {
+        for (const item of splitTaskItems(skippedMatch[1])) {
+          upsertTask(tasks, { name: item, status: "skipped" });
         }
         continue;
       }

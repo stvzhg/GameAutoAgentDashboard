@@ -89,4 +89,26 @@ describe("betterGiAdapter", () => {
     expect(failedEnd.status).toBe("failed");
     expect(failedEnd.errorMessage).toContain("code 1");
   });
+
+  it("treats group.start and group.end as task_update so they aggregate into the dragon run", () => {
+    const groupStart = betterGiAdapter.normalize(
+      makeInput({ event: "group.start", result: 0, message: "配置组日常周常启动" })
+    );
+    expect(groupStart.kind).toBe("task_update");
+    expect(groupStart.tasks?.[0]?.name).toBe("配置组日常周常");
+    expect(groupStart.tasks?.[0]?.status).toBe("running");
+
+    const groupEnd = betterGiAdapter.normalize(
+      makeInput({ event: "group.end", result: 0, message: "配置组日常周常结束" })
+    );
+    expect(groupEnd.kind).toBe("task_update");
+    expect(groupEnd.tasks?.[0]?.name).toBe("配置组日常周常");
+    expect(groupEnd.tasks?.[0]?.status).toBe("success");
+
+    const genericGroup = betterGiAdapter.normalize(
+      makeInput({ event: "group.end", result: 0, message: "" })
+    );
+    expect(genericGroup.tasks?.[0]?.name).toBe("Config Group");
+    expect(genericGroup.tasks?.[0]?.taskKey).toBe("adapters.bettergi.events.group");
+  });
 });

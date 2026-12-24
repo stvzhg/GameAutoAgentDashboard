@@ -18,6 +18,8 @@ const KNOWN_TASK_EVENTS: Record<string, EventRule> = {
   "domain.end": { taskName: "Auto Domain", taskKey: "adapters.bettergi.events.domain", defaultStatus: "success" },
   "domain.reward": { taskName: "Auto Domain", taskKey: "adapters.bettergi.events.domain", defaultStatus: "success" },
   "domain.retry": { taskName: "Auto Domain", taskKey: "adapters.bettergi.events.domain", defaultStatus: "warning" },
+  "group.start": { taskName: "Config Group", taskKey: "adapters.bettergi.events.group", defaultStatus: "running" },
+  "group.end": { taskName: "Config Group", taskKey: "adapters.bettergi.events.group", defaultStatus: "success" },
   "tcg.start": { taskName: "Genius Invokation TCG", taskKey: "adapters.bettergi.events.tcg", defaultStatus: "running" },
   "tcg.end": { taskName: "Genius Invokation TCG", taskKey: "adapters.bettergi.events.tcg", defaultStatus: "success" },
   "album.start": { taskName: "Auto Rhythm", taskKey: "adapters.bettergi.events.album", defaultStatus: "running" },
@@ -25,6 +27,19 @@ const KNOWN_TASK_EVENTS: Record<string, EventRule> = {
   "album.error": { taskName: "Auto Rhythm", taskKey: "adapters.bettergi.events.album", defaultStatus: "failed" },
   "task.error": { taskName: "Task Error", taskKey: "adapters.bettergi.events.task_error", defaultStatus: "failed" }
 };
+
+function extractGroupTaskName(message: string): string | null {
+  const trimmed = message.trim();
+  if (!trimmed) return null;
+  // e.g. "配置组千星周长结束" / "配置组「日常」启动" -> "配置组千星周长" / "配置组「日常」"
+  const stripped = trimmed
+    .replace(/(?:任务)?(?:启动|开始|结束|完成|异常|失败|取消)$/u, "")
+    .trim();
+  if (stripped.length > 0 && stripped !== "配置组") {
+    return stripped;
+  }
+  return null;
+}
 
 export const betterGiAdapter: WebhookAdapter = {
   id: "bettergi",
@@ -55,7 +70,7 @@ export const betterGiAdapter: WebhookAdapter = {
       };
     }
 
-    if (eventCode === "dragon.start" || eventCode === "group.start") {
+    if (eventCode === "dragon.start") {
       return {
         kind: "run_start",
         occurredAt,
@@ -76,7 +91,7 @@ export const betterGiAdapter: WebhookAdapter = {
       };
     }
 
-    if (eventCode === "dragon.end" || eventCode === "group.end") {
+    if (eventCode === "dragon.end") {
       const hasErrorResult = resultCode !== undefined && resultCode !== 0;
       return {
         kind: "run_end",
@@ -99,6 +114,10 @@ export const betterGiAdapter: WebhookAdapter = {
       const formattedError = isFailure
         ? `[${eventCode}] ${message || "Task failed"}${resultCode !== undefined ? ` (code ${resultCode})` : ""}`
         : undefined;
+      const customGroupName =
+        eventCode === "group.start" || eventCode === "group.end"
+          ? extractGroupTaskName(message)
+          : null;
 
       return {
         kind: "task_update",
@@ -107,8 +126,8 @@ export const betterGiAdapter: WebhookAdapter = {
         errorMessage: formattedError,
         tasks: [
           {
-            name: rule.taskName,
-            taskKey: rule.taskKey,
+            name: customGroupName ?? rule.taskName,
+            taskKey: customGroupName ? undefined : rule.taskKey,
             status: taskStatus,
             detail: message || undefined,
             errorMessage: formattedError

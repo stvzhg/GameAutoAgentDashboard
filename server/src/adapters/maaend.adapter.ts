@@ -14,13 +14,39 @@ import {
   type WebhookAdapter
 } from "./types.js";
 
+function stripHtmlToPlainText(raw: string): string {
+  if (!raw.includes("<")) return raw.trim();
+  return raw
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(?:div|p|li|tr)>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
+
+function summarizeCleanText(raw: string, maxLines = 2, maxLen = 240): string {
+  const cleaned = stripHtmlToPlainText(raw);
+  if (!cleaned) return "";
+  const lines = cleaned
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  const joined = lines.slice(0, maxLines).join(" · ");
+  return joined.length > maxLen ? `${joined.slice(0, maxLen - 1)}…` : joined;
+}
+
 function mapStatusString(raw: string | undefined): RunStatus {
   if (!raw) return "unknown";
   const lower = raw.trim().toLowerCase();
   if (["success", "succeeded", "ok", "passed", "done", "completed", "0"].includes(lower)) {
     return "success";
   }
-  if (["partial", "warning", "warn", "partial_failed"].includes(lower)) {
+  if (["partial", "warning", "warn", "partial_failed", "interrupted", "incomplete", "stopped"].includes(lower)) {
     return "partial";
   }
   if (["fail", "failed", "error", "err", "exception", "timeout"].includes(lower)) {
@@ -51,9 +77,11 @@ function parseRetransmitter(
     extractStringField(body, ["id"]) ?? getHeaderValue(input.headers, "idempotency-key");
   const occurredAt = toIsoOrFallback(body.timestamp, input.receivedAt);
   const level = (extractStringField(body, ["level"]) ?? "Info").toLowerCase();
-  const content = extractStringField(body, ["content", "message"]) ?? "";
+  const rawContent = extractStringField(body, ["content", "message"]) ?? "";
+  const cleanContent = stripHtmlToPlainText(rawContent);
   const type = (extractStringField(body, ["type"]) ?? "").toUpperCase();
   const runObj = asRecord(body.run);
+  const topRunId = extractStringField(body, ["runId", "run_id"]);
 
   if (runObj) {
     const rawTasks = Array.isArray(runObj.tasks) ? runObj.tasks : [];
@@ -66,38 +94,66 @@ function parseRetransmitter(
       const name = extractStringField(rec, ["name", "taskName", "title"]) ?? "Task";
       const status = mapTaskStatusString(extractStringField(rec, ["status", "outcome", "state"]));
       const errorMsg = extractStringField(rec, ["error", "errorMessage", "reason"]);
-      const detail = extractStringField(rec, ["detail", "message"]);
-      const durationSec = typeof rec.durationSec === "number" ? rec.durationSec : undefined;
+      const rawDetail = extractStringField(rec, ["detail", "message"]);
+      const detail = rawDetail ? stripHtmlToPlainText(rawDetail) : undefined;
+      const durationSec =
+        typeof rec.durationSeconds === "number"
+          ? rec.durationSeconds
+          : typeof rec.durationSec === "number"
+            ? rec.durationSec
+            : undefined;
       tasks.push({ name, status, detail, errorMessage: errorMsg, durationSec });
       if (status === "failed") {
         errors.push(errorMsg ? `${name}: ${errorMsg}` : name);
       }
     }
 
-    const explicitStatus = mapStatusString(extractStringField(runObj, ["outcome", "status"]));
+    const rawOutcome = extractStringField(runObj, ["outcome", "status"]);
+    const explicitStatus = mapStatusString(rawOutcome);
     let status: RunStatus = explicitStatus !== "unknown" ? explicitStatus : "success";
+    if (status === "success" && runObj.partial === true) {
+      status = "partial";
+    }
     if (status === "success" && tasks.some((t) => t.status === "failed")) {
       status = tasks.some((t) => t.status === "success") ? "partial" : "failed";
     }
 
-    const durationSec =
-      typeof runObj.durationSec === "number" && Number.isFinite(runObj.durationSec)
-        ? Math.max(0, Math.round(runObj.durationSec))
-        : undefined;
+    let durationSec: number | undefined;
+    if (typeof runObj.durationSeconds === "number" && Number.isFinite(runObj.durationSeconds)) {
+      durationSec = Math.max(0, Math.round(runObj.durationSeconds));
+    } else if (typeof runObj.durationSec === "number" && Number.isFinite(runObj.durationSec)) {
+      durationSec = Math.max(0, Math.round(runObj.durationSec));
+    } else if (typeof runObj.startedAt === "string" && typeof runObj.finishedAt === "string") {
+      const startMs = Date.parse(runObj.startedAt);
+      const endMs = Date.parse(runObj.finishedAt);
+      if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs >= startMs) {
+        durationSec = Math.round((endMs - startMs) / 1000);
+      }
+    }
+
+    const summaryText =
+      summarizeCleanText(rawContent, 2, 240) || `${type || "RUN_SUMMARY"} (${tasks.length} tasks)`;
+
+    let errorMessage: string | undefined;
+    if (errors.length > 0) {
+      errorMessage = errors.join(" | ");
+    } else if (status === "failed") {
+      errorMessage = summarizeCleanText(rawContent, 1, 200) || "MaaEnd run failed";
+    } else if (
+      status === "partial" &&
+      (runObj.partial === true || rawOutcome?.toLowerCase() === "interrupted")
+    ) {
+      errorMessage = summarizeCleanText(rawContent, 1, 200) || "MaaEnd run interrupted";
+    }
 
     return {
       kind: "run_snapshot",
       externalEventId,
-      externalRunId: extractStringField(runObj, ["id", "runId"]),
+      externalRunId: extractStringField(runObj, ["id", "runId"]) ?? topRunId,
       occurredAt,
       status,
-      summary: content || `${type || "RUN_SUMMARY"} (${tasks.length} tasks)`,
-      errorMessage:
-        errors.length > 0
-          ? errors.join(" | ")
-          : status === "failed"
-            ? content || "MaaEnd run failed"
-            : undefined,
+      summary: summaryText,
+      errorMessage,
       durationSec,
       tasks: tasks.length > 0 ? tasks : undefined
     };
@@ -109,19 +165,21 @@ function parseRetransmitter(
   const taskName =
     extractStringField(body, ["task", "taskName", "instanceName"]) ??
     (type || "MXU Runtime");
+  const conciseDetail = summarizeCleanText(rawContent, 2, 240);
 
   return {
     kind: "task_update",
     externalEventId,
+    externalRunId: topRunId,
     occurredAt,
-    summary: content || type || "MaaEnd event",
-    errorMessage: isError ? content || "Runtime error" : undefined,
+    summary: conciseDetail || type || "MaaEnd event",
+    errorMessage: isError ? cleanContent || "Runtime error" : undefined,
     tasks: [
       {
         name: taskName,
         status: isError ? "failed" : isWarn ? "warning" : "success",
-        detail: content || undefined,
-        errorMessage: isError ? content || undefined : undefined
+        detail: conciseDetail || undefined,
+        errorMessage: isError ? cleanContent || undefined : undefined
       }
     ]
   };

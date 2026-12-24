@@ -10,6 +10,7 @@
     "events": {
       "notify_test": "测试通知",
       "domain": "自动秘境",
+      "group": "配置组",
       "tcg": "七圣召唤",
       "album": "自动音游",
       "task_error": "任务异常",

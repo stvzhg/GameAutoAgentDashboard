@@ -142,7 +142,7 @@ describe("aggregatorService & computeGameDay", () => {
     const agg = new AggregatorService(dbCtx, new SseService(), new AppEventBus());
     const source = insertSource(dbCtx);
 
-    // Orphan task_update creates a running run
+    // Orphan task_update creates a running run on game_day 2026-12-22
     const orphanTask = agg.applyEvent(
       source,
       {
@@ -154,16 +154,15 @@ describe("aggregatorService & computeGameDay", () => {
     );
     expect(orphanTask.status).toBe("running");
 
-    // New run_start supersedes the previous running run
-    const restarted = agg.applyEvent(
+    // Same-day run_start continues the same daily run instead of creating a duplicate
+    const continuedSameDay = agg.applyEvent(
       source,
       { kind: "run_start", occurredAt: "2026-12-22T22:10:00.000Z", status: "running" },
       null
     );
-    expect(restarted.runId).not.toBe(orphanTask.runId);
-    expect(agg.getRunDetail(orphanTask.runId!)?.errorMessage).toContain("superseded");
+    expect(continuedSameDay.runId).toBe(orphanTask.runId);
 
-    // Close restarted run
+    // Close same-day run
     const closed = agg.applyEvent(
       source,
       {
@@ -174,14 +173,34 @@ describe("aggregatorService & computeGameDay", () => {
       },
       null
     );
+    expect(closed.runId).toBe(orphanTask.runId);
     expect(closed.status).toBe("canceled");
+    expect(agg.getRunDetail(closed.runId!)?.tasks).toHaveLength(2);
 
-    // Orphan run_end with no active session
+    // Cross-day run_start supersedes an unclosed running run from a previous game day
+    const prevDayRunning = agg.applyEvent(
+      source,
+      {
+        kind: "task_update",
+        occurredAt: "2026-12-21T22:00:00.000Z",
+        tasks: [{ name: "Prev Step", status: "success" }]
+      },
+      null
+    );
+    const nextDayStart = agg.applyEvent(
+      source,
+      { kind: "run_start", occurredAt: "2026-12-23T22:00:00.000Z", status: "running" },
+      null
+    );
+    expect(nextDayStart.runId).not.toBe(prevDayRunning.runId);
+    expect(agg.getRunDetail(prevDayRunning.runId!)?.errorMessage).toContain("superseded");
+
+    // Orphan run_end with no active session on a distinct game day
     const orphanEnd = agg.applyEvent(
       source,
       {
         kind: "run_end",
-        occurredAt: "2026-12-21T22:00:00.000Z",
+        occurredAt: "2026-12-20T22:00:00.000Z",
         status: "failed",
         errorMessage: "Never started",
         tasks: [{ name: "Init", status: "failed" }]
@@ -193,12 +212,12 @@ describe("aggregatorService & computeGameDay", () => {
     // External run id correlation
     const extStart = agg.applyEvent(
       source,
-      { kind: "run_start", externalRunId: "ext-99", occurredAt: "2026-12-20T22:00:00.000Z" },
+      { kind: "run_start", externalRunId: "ext-99", occurredAt: "2026-12-19T22:00:00.000Z" },
       null
     );
     const extEnd = agg.applyEvent(
       source,
-      { kind: "run_end", externalRunId: "ext-99", occurredAt: "2026-12-20T22:05:00.000Z", status: "success" },
+      { kind: "run_end", externalRunId: "ext-99", occurredAt: "2026-12-19T22:05:00.000Z", status: "success" },
       null
     );
     expect(extEnd.runId).toBe(extStart.runId);
@@ -206,9 +225,78 @@ describe("aggregatorService & computeGameDay", () => {
     const history = agg.getHistoryForSource(source.id, "2026-12-22", 7);
     expect(history).toHaveLength(7);
     expect(history[6]?.status).toBe("canceled");
-    expect(history[5]?.status).toBe("failed");
+    expect(history[5]?.status).toBe("partial");
+    expect(history[4]?.status).toBe("failed");
     expect(history[0]?.status).toBe("pending");
     expect(agg.getRunDetail("missing-id")).toBeNull();
+  });
+
+  it("aggregates multiple same-day messages (task_updates + run_snapshots + retries) into a single daily review", () => {
+    const dbCtx = initDatabase(":memory:");
+    closers.push(() => dbCtx.close());
+    const agg = new AggregatorService(dbCtx, new SseService(), new AppEventBus());
+    const source = insertSource(dbCtx);
+
+    // 1. Streaming log task_update with runId
+    const e1 = agg.applyEvent(
+      source,
+      {
+        kind: "task_update",
+        externalRunId: "run-day-1",
+        occurredAt: "2026-12-23T21:10:00.000Z",
+        summary: "Checking screen",
+        tasks: [{ name: "Daily Check", status: "failed", errorMessage: "Initial timeout" }]
+      },
+      null
+    );
+
+    // 2. Final run_snapshot for the same runId (retries Daily Check -> success + adds Task B)
+    const e2 = agg.applyEvent(
+      source,
+      {
+        kind: "run_snapshot",
+        externalRunId: "run-day-1",
+        occurredAt: "2026-12-23T21:15:00.000Z",
+        status: "success",
+        durationSec: 300,
+        summary: "Run 1 done",
+        tasks: [
+          { name: "Daily Check", status: "success" },
+          { name: "Domain Farm", status: "success" }
+        ]
+      },
+      null
+    );
+
+    // 3. Second execution later the same game day
+    const e3 = agg.applyEvent(
+      source,
+      {
+        kind: "run_snapshot",
+        externalRunId: "run-day-2",
+        occurredAt: "2026-12-23T21:30:00.000Z",
+        status: "success",
+        durationSec: 120,
+        summary: "Run 2 done",
+        tasks: [{ name: "Config Group", status: "success" }]
+      },
+      null
+    );
+
+    expect(e2.runId).toBe(e1.runId);
+    expect(e3.runId).toBe(e1.runId);
+
+    const runCount = dbCtx.sqlite
+      .prepare("SELECT COUNT(*) as c FROM execution_runs WHERE source_id = ?")
+      .get(source.id) as { c: number };
+    expect(runCount.c).toBe(1);
+
+    const detail = agg.getRunDetail(e1.runId!);
+    expect(detail?.status).toBe("success");
+    expect(detail?.errorMessage).toBeNull();
+    expect(detail?.tasks).toHaveLength(3);
+    expect(detail?.tasks.every((t) => t.status === "success" && t.errorMessage === null)).toBe(true);
+    expect(detail?.durationSec).toBe(1200);
   });
 
   it("closes stale running sessions via WatchdogService", () => {

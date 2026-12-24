@@ -88,4 +88,33 @@ describe("oneDragonAdapter", () => {
     expect(result.tasks?.[0]?.status).toBe("warning");
     expect(result.tasks?.[1]?.errorMessage).toBe("not unlocked");
   });
+
+  it("splits emoji-prefixed 成功指令 lists into individual tasks and marks 全部失败❌ as failed", () => {
+    const okRes = oneDragonAdapter.normalize(
+      makeInput({
+        title: "一条龙运行通知",
+        content:
+          "一条龙运行完成：\n当前体力：20/240\n全部成功✅\n✅ 成功指令：兑换码, 邮件, 每日抽签, 咖啡店, 体力刷本\n⏭️ 跳过指令：周本"
+      })
+    );
+    expect(okRes.status).toBe("success");
+    expect(okRes.metrics?.battery).toBe("20/240");
+    expect(okRes.tasks?.map((t) => `${t.name}:${t.status}`)).toEqual([
+      "兑换码:success",
+      "邮件:success",
+      "每日抽签:success",
+      "咖啡店:success",
+      "体力刷本:success",
+      "周本:skipped"
+    ]);
+
+    const failRes = oneDragonAdapter.normalize(
+      makeInput({
+        title: "一条龙运行通知",
+        content: "一条龙运行完成：\n全部失败❌"
+      })
+    );
+    expect(failRes.status).toBe("failed");
+    expect(failRes.errorMessage).toContain("全部失败");
+  });
 });
