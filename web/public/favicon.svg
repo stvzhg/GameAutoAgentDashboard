@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="accent" x1="14" y1="18" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#334155" stroke-width="2" />
+  <!-- Minimalist gamepad body -->
+  <path
+    d="M21 24h22a11 11 0 0 1 10.6 13.8l-1.9 7.2a5.5 5.5 0 0 1-9.4 2.2l-3.4-3.7a4 4 0 0 0-3-1.3h-7.8a4 4 0 0 0-3 1.3l-3.4 3.7a5.5 5.5 0 0 1-9.4-2.2l-1.9-7.2A11 11 0 0 1 21 24Z"
+    fill="url(#accent)"
+    fill-opacity="0.18"
+    stroke="url(#accent)"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <!-- D-pad -->
+  <path d="M23 31v8M19 35h8" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round" />
+  <!-- Action buttons -->
+  <circle cx="42" cy="32.5" r="2.1" fill="#38bdf8" />
+  <circle cx="46" cy="36.5" r="2.1" fill="#818cf8" />
+  <!-- Automation live status dot -->
+  <circle cx="49" cy="15" r="5" fill="#10b981" stroke="#0f172a" stroke-width="2.5" />
+</svg>
