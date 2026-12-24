@@ -316,13 +316,35 @@ describe("aggregatorService & computeGameDay", () => {
     const sse = new SseService();
     const agg = new AggregatorService(dbCtx, sse, new AppEventBus());
     const source = insertSource(dbCtx);
+    const source2 = insertSource(dbCtx, "src-2", "maaend-main");
 
-    const started = agg.applyEvent(
+    // Source 1: stuck with an unfinished running task -> times out as partial
+    const stuckRun = agg.applyEvent(
       source,
       {
         kind: "task_update",
         occurredAt: "2026-12-23T00:00:00.000Z",
-        tasks: [{ name: "Task A", status: "success" }]
+        tasks: [{ name: "Task A", status: "running" }]
+      },
+      null
+    );
+
+    // Source 2: log-only agent where all tasks succeeded without a final completion event -> auto-finalizes as success
+    const cleanRun = agg.applyEvent(
+      source2,
+      {
+        kind: "task_update",
+        occurredAt: "2026-12-23T00:00:00.000Z",
+        tasks: [{ name: "Daily Routine", status: "success", detail: "Step 1" }]
+      },
+      null
+    );
+    agg.applyEvent(
+      source2,
+      {
+        kind: "task_update",
+        occurredAt: "2026-12-23T00:15:00.000Z",
+        tasks: [{ name: "Daily Routine", status: "success", detail: "All done" }]
       },
       null
     );
@@ -338,9 +360,17 @@ describe("aggregatorService & computeGameDay", () => {
 
     const twoHoursLater = Date.parse("2026-12-23T02:00:00.000Z");
     const result = watchdog.runOnce(twoHoursLater);
-    expect(result.closedStaleRuns).toBe(1);
-    const updated = agg.getRunDetail(started.runId!);
-    expect(updated?.status).toBe("partial");
-    expect(updated?.errorMessage).toContain("timed out");
+    expect(result.closedStaleRuns).toBe(2);
+
+    const stuckUpdated = agg.getRunDetail(stuckRun.runId!);
+    expect(stuckUpdated?.status).toBe("partial");
+    expect(stuckUpdated?.errorMessage).toContain("timed out");
+    expect(stuckUpdated?.tasks[0]?.status).toBe("warning");
+
+    const cleanUpdated = agg.getRunDetail(cleanRun.runId!);
+    expect(cleanUpdated?.status).toBe("success");
+    expect(cleanUpdated?.errorMessage).toBeNull();
+    expect(cleanUpdated?.durationSec).toBe(900);
+    expect(cleanUpdated?.finishedAt).toBe("2026-12-23T00:15:00.000Z");
   });
 });
