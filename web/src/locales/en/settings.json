@@ -110,6 +110,7 @@
       "none": "None"
     },
     "bgHtmlUpload": "Upload HTML File",
+    "bgHtmlExport": "Export HTML",
     "bgHtmlInline": "Custom Inline HTML Animation (optional override)",
     "bgHtmlSandboxNote": "Custom HTML runs strictly inside a sandboxed iframe (allow-scripts only, no allow-same-origin) so scripts cannot access dashboard data or tokens.",
     "bgOverlayColor": "Overlay Tint Color",

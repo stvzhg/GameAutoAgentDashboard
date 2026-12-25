@@ -40,21 +40,25 @@ When adding a new widget (e.g., resin/battery chip or server tag), place it insi
 - **Theme schema:** Edit `packages/shared/src/theme.ts`, then run `npm run schema:generate` so `packages/shared/schemas/theme.schema.json` stays in sync (`npm run schema:check` enforces this).
 - **Per-agent icons:** Default game icons live under `web/public/icons/games/*.svg` (`44px` default card size, `32–56px` configurable). Override by adapter (`agentIcons.byAdapter`) or by card slug (`agentIcons.bySlug`) via Settings → Appearance or `/data/theme.json`, or upload custom icons to `/data/themes/icons/`.
 - **Adding a built-in preset:** Add a validated entry to `BUILTIN_THEME_PRESETS` in `packages/shared/src/theme.ts`.
-- **Larger built-in HTML backgrounds:** Keep them as standalone files under `web/src/theme/presets/*.html` (imported with Vite `?raw`, see `helix-lab.html`). Declare palette defaults inside a `/*GA_CONFIG*/{...}/*END_GA_CONFIG*/` block; `buildPresetHtml()` swaps in the active theme colors, and the file still works when uploaded on its own as a custom background. Theme-specific agent icons go under `web/public/icons/themes/<preset>/` and must be original artwork.
-- **Authoring a custom HTML animation background:**
+- **Built-in HTML backgrounds:** Keep every preset as a standalone file under `web/src/theme/presets/*.html` (imported with Vite `?raw`, e.g. `aurora.html`, `cyber-grid.html`, `starfield.html`, `floating-orbs.html`, `helix-lab.html`). Declare palette defaults inside a `/*GA_CONFIG*/{...}/*END_GA_CONFIG*/` block; `buildPresetHtml()` / `injectThemeIntoHtml()` swaps in the active theme colors on load, and the file remains 100% standalone when exported or uploaded as a custom background into any compatible dashboard. Theme-specific agent icons go under `web/public/icons/themes/<preset>/` and must be original artwork.
+- **Authoring a portable HTML animation background:**
   - Runs inside `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer">` (**no `allow-same-origin`**).
-  - Should be self-contained HTML/CSS/JS with no required external CDNs.
-  - May optionally listen for theme token sync messages from the parent dashboard:
+  - Must be self-contained HTML/CSS/JS with no external CDNs, network calls, cookies, or storage APIs.
+  - May optionally declare initial palette tokens via `/*GA_CONFIG*/{"bg":"#0B0F19","ink":"#F9FAFB","accent":"#10B981","accent2":"#06B6D4","warn":"#F59E0B","muted":"#6B7280","respectReducedMotion":true}/*END_GA_CONFIG*/`.
+  - May listen for live theme token sync and throttled pointer messages (`~30fps`) from the parent dashboard:
     ```js
     window.addEventListener("message", (event) => {
       if (event.data?.type === "ga-theme-update") {
-        const { colors } = event.data.theme;
+        const { colors, background } = event.data.theme;
         document.documentElement.style.setProperty("--bg", colors.pageBg);
         document.documentElement.style.setProperty("--accent", colors.accentPrimary);
+        // background?.respectReducedMotion controls reduced-motion enforcement
+      } else if (event.data?.type === "pointer") {
+        const { x, y } = event.data; // viewport coordinates
       }
     });
     ```
-  - Respect `@media (prefers-reduced-motion: reduce)` when animating.
+  - Respect `@media (prefers-reduced-motion: reduce)` and `respectReducedMotion`.
 
 ---
 

@@ -110,6 +110,7 @@
       "none": "无"
     },
     "bgHtmlUpload": "上传 HTML 文件",
+    "bgHtmlExport": "导出 HTML",
     "bgHtmlInline": "自定义内联 HTML 动画（可选覆盖预设）",
     "bgHtmlSandboxNote": "自定义 HTML 严格运行在沙盒 iframe（仅允许 allow-scripts，禁止 allow-same-origin）中，无法访问仪表盘数据或令牌。",
     "bgOverlayColor": "遮罩色调",

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floating Orbs - Animated Background</title>
+<style>
+  :root {
+    --bg: #0B0F19;
+    --accent: #10B981;
+    --accent2: #06B6D4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .stage {
+    position: fixed;
+    inset: 0;
+    will-change: transform;
+    transition: transform 200ms ease-out;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.24;
+    filter: blur(36px);
+    animation: float 16s ease-in-out infinite;
+  }
+  .o1 { width: 280px; height: 280px; background: var(--accent); top: 16%; left: 12%; }
+  .o2 { width: 240px; height: 240px; background: var(--accent2); top: 54%; left: 66%; animation-delay: -5s; }
+  .o3 { width: 190px; height: 190px; background: var(--accent); top: 68%; left: 26%; animation-delay: -9s; }
+  .o4 {
+    width: 210px;
+    height: 210px;
+    background: color-mix(in srgb, var(--accent) 45%, var(--accent2));
+    top: 10%;
+    right: 16%;
+    opacity: 0.18;
+    animation-delay: -12s;
+  }
+  html.motion-paused .orb {
+    animation: none !important;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(12px, -36px) scale(1.06); }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var CONFIG = /*GA_CONFIG*/{"bg":"#0B0F19","ink":"#F9FAFB","accent":"#10B981","accent2":"#06B6D4","warn":"#F59E0B","muted":"#6B7280","respectReducedMotion":true}/*END_GA_CONFIG*/;
+  var stage = document.getElementById("stage");
+  var respectReduced = CONFIG.respectReducedMotion !== false;
+  var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function applyColors(cfg) {
+    var root = document.documentElement;
+    if (cfg.bg) root.style.setProperty("--bg", cfg.bg);
+    if (cfg.accent) root.style.setProperty("--accent", cfg.accent);
+    if (cfg.accent2 || cfg.accent) root.style.setProperty("--accent2", cfg.accent2 || cfg.accent);
+  }
+
+  function isMotionPaused() {
+    return respectReduced && !!(reduceQuery && reduceQuery.matches);
+  }
+
+  function syncMotion() {
+    document.documentElement.classList.toggle("motion-paused", isMotionPaused());
+    if (isMotionPaused() && stage) {
+      stage.style.transform = "translate(0px, 0px)";
+    }
+  }
+
+  if (reduceQuery) {
+    if (reduceQuery.addEventListener) reduceQuery.addEventListener("change", syncMotion);
+    else if (reduceQuery.addListener) reduceQuery.addListener(syncMotion);
+  }
+
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data) return;
+    if (data.type === "ga-theme-update" && data.theme) {
+      var c = data.theme.colors || {};
+      applyColors({
+        bg: c.pageBg,
+        accent: c.accentPrimary,
+        accent2: c.statusRunning || c.accentPrimary
+      });
+      if (data.theme.background && typeof data.theme.background.respectReducedMotion === "boolean") {
+        respectReduced = data.theme.background.respectReducedMotion;
+      }
+      syncMotion();
+    } else if (data.type === "pointer" && stage && !isMotionPaused()) {
+      var w = Math.max(1, window.innerWidth);
+      var h = Math.max(1, window.innerHeight);
+      var px = ((Number(data.x) || 0) / w - 0.5) * -18;
+      var py = ((Number(data.y) || 0) / h - 0.5) * -14;
+      stage.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+    }
+  });
+
+  applyColors(CONFIG);
+  syncMotion();
+})();
+</script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { ShieldAlert, Upload } from "lucide-react";
+import { Download, ShieldAlert, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { HtmlBackgroundPreset, ThemeBackground } from "@game-dashboard/shared";
+import type { HtmlBackgroundPreset, ThemeBackground, ThemeConfig } from "@game-dashboard/shared";
 import { api } from "../../api/client";
+import { buildPresetHtml, injectThemeIntoHtml } from "../../theme/htmlPresets";
 
 const HTML_PRESETS: HtmlBackgroundPreset[] = [
   "aurora",
@@ -14,10 +15,12 @@ const HTML_PRESETS: HtmlBackgroundPreset[] = [
 ];
 
 export function BackgroundEditor({
+  theme,
   background,
   disabled,
   onChange
 }: {
+  theme: ThemeConfig;
   background: ThemeBackground;
   disabled: boolean;
   onChange: (next: ThemeBackground) => void;
@@ -53,6 +56,32 @@ export function BackgroundEditor({
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleExportHtml = () => {
+    let htmlContent = "";
+    let filename = `${background.html.preset || "background"}.html`;
+    if (background.html.file) {
+      window.open(
+        `/api/v1/theme/assets/backgrounds/${encodeURIComponent(background.html.file)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+      return;
+    }
+    if (background.html.inlineHtml.trim().length > 0) {
+      htmlContent = injectThemeIntoHtml(background.html.inlineHtml, theme);
+      filename = "custom-background.html";
+    } else {
+      htmlContent = buildPresetHtml(background.html.preset, theme);
+    }
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const modes: Array<ThemeBackground["type"]> = ["color", "image", "html"];
@@ -275,6 +304,21 @@ export function BackgroundEditor({
             >
               <Upload className="h-3.5 w-3.5" />
               {t("appearance.bgHtmlUpload")}
+            </button>
+            <button
+              type="button"
+              disabled={
+                disabled ||
+                (background.html.preset === "none" &&
+                  !background.html.file &&
+                  background.html.inlineHtml.trim().length === 0)
+              }
+              onClick={handleExportHtml}
+              className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium disabled:opacity-50"
+              style={{ borderColor: "var(--ga-card-border)", color: "var(--ga-text-primary)" }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {t("appearance.bgHtmlExport")}
             </button>
           </div>
 

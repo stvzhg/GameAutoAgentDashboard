@@ -274,6 +274,7 @@ export function AppearanceTab() {
       <section className="ga-card space-y-3 p-4">
         <h3 className="text-sm font-semibold">{t("appearance.backgroundTitle")}</h3>
         <BackgroundEditor
+          theme={draft}
           background={draft.background}
           disabled={false}
           onChange={(background) => applyDraft({ ...draft, background })}
