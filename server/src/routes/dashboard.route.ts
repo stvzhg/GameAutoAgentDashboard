@@ -41,7 +41,7 @@ export function registerDashboardRoutes(
     const cards: DashboardCardDto[] = sources.map((source) => {
       const currentGameDay = computeGameDay(nowIso, source.resetHourUtc);
       const latestRaw = sqlite
-        .prepare("SELECT * FROM execution_runs WHERE source_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1")
+        .prepare("SELECT * FROM execution_runs WHERE source_id = ? ORDER BY game_day DESC, created_at DESC, rowid DESC LIMIT 1")
         .get(source.id) as Record<string, unknown> | undefined;
 
       let latestRun = null;
@@ -53,8 +53,17 @@ export function registerDashboardRoutes(
             .all(latestRunRow.id) as Array<Record<string, unknown>>
         ).map(mapRawExecutionTask);
         latestRun = mapRunRow(latestRunRow, tasks);
-        if (!lastSyncAt || latestRunRow.createdAt > lastSyncAt) {
-          lastSyncAt = latestRunRow.createdAt;
+
+        const candidateTimes = [
+          latestRunRow.createdAt,
+          latestRunRow.startedAt,
+          latestRunRow.finishedAt,
+          ...tasks.map((t) => t.updatedAt)
+        ].filter((ts): ts is string => typeof ts === "string" && ts.length > 0);
+        for (const ts of candidateTimes) {
+          if (!lastSyncAt || ts > lastSyncAt) {
+            lastSyncAt = ts;
+          }
         }
       }
 

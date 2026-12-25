@@ -284,10 +284,27 @@ export class AggregatorService {
         if (event.externalRunId) {
           const raw = sqlite
             .prepare(
-              "SELECT * FROM execution_runs WHERE source_id = ? AND external_run_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1"
+              "SELECT * FROM execution_runs WHERE source_id = ? AND external_run_id = ? ORDER BY game_day DESC, created_at DESC, rowid DESC LIMIT 1"
             )
             .get(source.id, event.externalRunId) as Record<string, unknown> | undefined;
-          if (raw) return mapRawExecutionRun(raw);
+          if (raw) {
+            const matched = mapRawExecutionRun(raw);
+            if (matched.gameDay === gameDay) {
+              return matched;
+            }
+            // Only reuse a previous game_day's externalRunId if that session is still actively running
+            // within the session timeout window (e.g. a single run straddling the daily reset hour).
+            if (matched.status === "running") {
+              const ageMs = Date.parse(event.occurredAt) - Date.parse(matched.startedAt);
+              if (
+                !Number.isNaN(ageMs) &&
+                ageMs >= -5 * 60 * 1000 &&
+                ageMs <= source.sessionTimeoutMin * 60 * 1000
+              ) {
+                return matched;
+              }
+            }
+          }
         }
 
         const rawSameDay = sqlite

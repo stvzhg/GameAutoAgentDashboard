@@ -373,4 +373,42 @@ describe("aggregatorService & computeGameDay", () => {
     expect(cleanUpdated?.durationSec).toBe(900);
     expect(cleanUpdated?.finishedAt).toBe("2026-12-23T00:15:00.000Z");
   });
+
+  it("creates a separate daily run when an agent reuses the same externalRunId on a new game day", () => {
+    const dbCtx = initDatabase(":memory:");
+    closers.push(() => dbCtx.close());
+    const agg = new AggregatorService(dbCtx, new SseService(), new AppEventBus());
+    const source = insertSource(dbCtx, "src-maa", "maaend-reuse");
+
+    // Day 1 (game_day 2026-12-23) finalized run with externalRunId "shared-run-id"
+    const day1 = agg.applyEvent(
+      source,
+      {
+        kind: "run_snapshot",
+        externalRunId: "shared-run-id",
+        occurredAt: "2026-12-23T22:30:00.000Z",
+        status: "success",
+        durationSec: 3600,
+        tasks: [{ name: "Full Daily Routine", status: "success" }]
+      },
+      null
+    );
+
+    // Day 2 (game_day 2026-12-24) reuses the exact same externalRunId
+    const day2 = agg.applyEvent(
+      source,
+      {
+        kind: "task_update",
+        externalRunId: "shared-run-id",
+        occurredAt: "2026-12-24T21:45:00.000Z",
+        tasks: [{ name: "Full Daily Routine", status: "success", detail: "Day 2 step" }]
+      },
+      null
+    );
+
+    expect(day2.runId).not.toBe(day1.runId);
+    expect(agg.getRunDetail(day1.runId!)?.gameDay).toBe("2026-12-23");
+    expect(agg.getRunDetail(day1.runId!)?.durationSec).toBe(3600);
+    expect(agg.getRunDetail(day2.runId!)?.gameDay).toBe("2026-12-24");
+  });
 });
