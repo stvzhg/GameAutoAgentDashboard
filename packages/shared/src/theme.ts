@@ -59,6 +59,7 @@ export const HtmlBackgroundPresetSchema = z.enum([
   "cyber-grid",
   "floating-orbs",
   "helix-lab",
+  "concrete-core",
   "none"
 ]);
 export type HtmlBackgroundPreset = z.infer<typeof HtmlBackgroundPresetSchema>;
@@ -97,6 +98,7 @@ export const ThemePresetIdSchema = z.enum([
   "tactical-glass",
   "warm-paper-light",
   "helix-lab",
+  "concrete-core",
   "custom"
 ]);
 export type ThemePresetId = z.infer<typeof ThemePresetIdSchema>;
@@ -388,6 +390,69 @@ export const BUILTIN_THEME_PRESETS: Record<Exclude<ThemePresetId, "custom">, The
         maaend: "/icons/themes/helix-lab/maaend.svg",
         generic: "/icons/themes/helix-lab/generic.svg",
         custom: "/icons/themes/helix-lab/custom.svg"
+      },
+      bySlug: {}
+    }
+  },
+  /**
+   * Concretecore (砼核) — brutalist exposed-concrete megastructure aesthetic (original design).
+   * Monumental dark concrete surfaces, sharp 2px slab corners, warm sodium-amber signal accent,
+   * paired with the animated `concrete-core` HTML background and matching brutalist icon set.
+   */
+  "concrete-core": {
+    $schema: "./theme.schema.json",
+    version: 1,
+    preset: "concrete-core",
+    colors: {
+      pageBg: "#1A1C1E",
+      headerBg: "#222528",
+      cardBg: "#25282C",
+      cardBorder: "#3A3F44",
+      drawerBg: "#1E2023",
+      inputBg: "#151719",
+      textPrimary: "#E4E6E5",
+      textSecondary: "#A3A8AC",
+      textMuted: "#6E7479",
+      accentPrimary: "#D4843E",
+      accentHover: "#BA6F2D",
+      buttonText: "#141210",
+      focusRing: "#E59A54",
+      statusSuccess: "#6B9E78",
+      statusPartial: "#D4843E",
+      statusFailed: "#C4514A",
+      statusRunning: "#7FA1B8",
+      statusPending: "#6E7479",
+      errorBoxBg: "#2D1A19",
+      errorBoxBorder: "#7A332E",
+      errorBoxText: "#EAB6B2"
+    },
+    surface: {
+      cardOpacity: 0.88,
+      cardBlurPx: 8,
+      cardRadiusPx: 2
+    },
+    fonts: {
+      ...DEFAULT_FONTS,
+      display: "'DIN Alternate', Bahnschrift, 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif"
+    },
+    background: {
+      type: "html",
+      color: { value: "linear-gradient(180deg, #1F2225 0%, #141618 100%)" },
+      image: { src: "", fit: "cover", position: "center", blurPx: 0 },
+      html: { preset: "concrete-core", file: "", inlineHtml: "" },
+      overlayColor: "#141618",
+      overlayOpacity: 0.16,
+      respectReducedMotion: true
+    },
+    agentIcons: {
+      sizePx: 44,
+      radiusPx: 2,
+      byAdapter: {
+        onedragon: "/icons/themes/concrete-core/onedragon.svg",
+        bettergi: "/icons/themes/concrete-core/bettergi.svg",
+        maaend: "/icons/themes/concrete-core/maaend.svg",
+        generic: "/icons/themes/concrete-core/generic.svg",
+        custom: "/icons/themes/concrete-core/custom.svg"
       },
       bySlug: {}
     }

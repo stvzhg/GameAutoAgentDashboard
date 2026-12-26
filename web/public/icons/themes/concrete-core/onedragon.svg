@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Concretecore (砼核) theme icon: original brutalist geometric artwork -->
+  <defs>
+    <linearGradient id="cc-onedragon-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A2E33"/>
+      <stop offset="100%" stop-color="#1B1E21"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="2" fill="url(#cc-onedragon-bg)" stroke="#464C53" stroke-width="1.5"/>
+  <path d="M1 22H63M1 42H63" stroke="#3A3F44" stroke-width="0.8"/>
+  <circle cx="7" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="7" cy="57" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="57" r="1.4" fill="#0E1012"/>
+  <!-- Nested brutalist portal & oscilloscope trace -->
+  <rect x="14" y="13" width="36" height="34" stroke="#E4E6E5" stroke-width="2"/>
+  <rect x="20" y="19" width="24" height="22" stroke="#7FA1B8" stroke-width="1.2"/>
+  <path d="M15 30H23L26.5 22L31.5 39L35 27L38 30H49" stroke="#D4843E" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="12" y="54" width="14" height="3" fill="#D4843E"/>
+  <rect x="44" y="54" width="8" height="3" fill="#7FA1B8"/>
+</svg>

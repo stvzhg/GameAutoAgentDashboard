@@ -20,6 +20,7 @@
             "tactical-glass",
             "warm-paper-light",
             "helix-lab",
+            "concrete-core",
             "custom"
           ],
           "default": "midnight-slate"
@@ -311,6 +312,7 @@
                     "cyber-grid",
                     "floating-orbs",
                     "helix-lab",
+                    "concrete-core",
                     "none"
                   ],
                   "default": "aurora"

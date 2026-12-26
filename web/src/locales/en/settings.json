@@ -39,6 +39,7 @@
       "tactical-glass": "Tactical Glass",
       "warm-paper-light": "Warm Paper Light",
       "helix-lab": "Helix Lab",
+      "concrete-core": "Concretecore",
       "custom": "Custom"
     },
     "colorsTitle": "Element & Component Colors",
@@ -107,6 +108,7 @@
       "cyber-grid": "Cyber Grid",
       "floating-orbs": "Floating Orbs",
       "helix-lab": "Helix Lab",
+      "concrete-core": "Concretecore",
       "none": "None"
     },
     "bgHtmlUpload": "Upload HTML File",

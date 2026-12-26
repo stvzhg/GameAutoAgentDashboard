@@ -12,7 +12,8 @@ const ACTIVE_PRESETS: Array<Exclude<HtmlBackgroundPreset, "none">> = [
   "starfield",
   "cyber-grid",
   "floating-orbs",
-  "helix-lab"
+  "helix-lab",
+  "concrete-core"
 ];
 
 describe("buildPresetHtml — portable HTML background contract", () => {

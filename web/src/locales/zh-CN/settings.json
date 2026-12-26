@@ -39,6 +39,7 @@
       "tactical-glass": "战术毛玻璃",
       "warm-paper-light": "暖纸浅色",
       "helix-lab": "螺旋实验室",
+      "concrete-core": "砼核",
       "custom": "自定义"
     },
     "colorsTitle": "元素与组件配色",
@@ -107,6 +108,7 @@
       "cyber-grid": "赛博网格",
       "floating-orbs": "漂浮光球",
       "helix-lab": "螺旋实验室",
+      "concrete-core": "砼核",
       "none": "无"
     },
     "bgHtmlUpload": "上传 HTML 文件",

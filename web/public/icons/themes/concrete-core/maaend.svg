@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Concretecore (砼核) theme icon: original brutalist geometric artwork -->
+  <defs>
+    <linearGradient id="cc-maaend-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A2E33"/>
+      <stop offset="100%" stop-color="#1B1E21"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="2" fill="url(#cc-maaend-bg)" stroke="#464C53" stroke-width="1.5"/>
+  <path d="M1 22H63M1 42H63" stroke="#3A3F44" stroke-width="0.8"/>
+  <circle cx="7" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="7" cy="57" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="57" r="1.4" fill="#0E1012"/>
+  <!-- Cast-concrete isometric monolith cube -->
+  <path d="M32 10L50 20V40L32 50L14 40V20Z" stroke="#E4E6E5" stroke-width="2" stroke-linejoin="miter"/>
+  <path d="M32 19L42 24.5V35.5L32 41L22 35.5V24.5Z" fill="#D4843E"/>
+  <path d="M22 24.5L32 30L42 24.5M32 30V41" stroke="#1A1C1E" stroke-width="1.8" stroke-linejoin="miter"/>
+  <path d="M14 20L22 24.5M50 20L42 24.5M32 50V41" stroke="#7FA1B8" stroke-width="1.2"/>
+  <rect x="12" y="54" width="14" height="3" fill="#D4843E"/>
+  <rect x="44" y="54" width="8" height="3" fill="#7FA1B8"/>
+</svg>

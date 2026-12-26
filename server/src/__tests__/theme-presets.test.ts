@@ -28,6 +28,13 @@ describe("built-in theme presets", () => {
     expect(helix.background.html.preset).toBe("helix-lab");
     expect(fs.existsSync(path.join(repoRoot, "web", "src", "theme", "presets", "helix-lab.html"))).toBe(true);
   });
+
+  it("ships the concrete-core HTML animation background as a bundled preset", () => {
+    const concrete = BUILTIN_THEME_PRESETS["concrete-core"];
+    expect(concrete.background.type).toBe("html");
+    expect(concrete.background.html.preset).toBe("concrete-core");
+    expect(fs.existsSync(path.join(repoRoot, "web", "src", "theme", "presets", "concrete-core.html"))).toBe(true);
+  });
 });
 
 describe("helix-lab theme persistence", () => {
@@ -59,5 +66,22 @@ describe("helix-lab theme persistence", () => {
     const reread = await ctx.app.inject({ method: "GET", url: "/api/v1/settings/theme" });
     expect(reread.json().theme.agentIcons.byAdapter.maaend).toBe("/icons/themes/helix-lab/maaend.svg");
     expect(Object.keys(reread.json().presets)).toContain("helix-lab");
+  });
+
+  it("round-trips concrete-core through PUT /api/v1/settings/theme and theme.json", async () => {
+    const res = await ctx.app.inject({
+      method: "PUT",
+      url: "/api/v1/settings/theme",
+      payload: BUILTIN_THEME_PRESETS["concrete-core"]
+    });
+    expect(res.statusCode).toBe(200);
+
+    const saved = JSON.parse(fs.readFileSync(ctx.config.themeConfigPath, "utf8"));
+    expect(saved.preset).toBe("concrete-core");
+    expect(saved.background.html.preset).toBe("concrete-core");
+
+    const reread = await ctx.app.inject({ method: "GET", url: "/api/v1/settings/theme" });
+    expect(reread.json().theme.agentIcons.byAdapter.onedragon).toBe("/icons/themes/concrete-core/onedragon.svg");
+    expect(Object.keys(reread.json().presets)).toContain("concrete-core");
   });
 });

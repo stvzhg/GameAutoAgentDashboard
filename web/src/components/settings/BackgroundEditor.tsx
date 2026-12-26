@@ -11,6 +11,7 @@ const HTML_PRESETS: HtmlBackgroundPreset[] = [
   "cyber-grid",
   "floating-orbs",
   "helix-lab",
+  "concrete-core",
   "none"
 ];
 

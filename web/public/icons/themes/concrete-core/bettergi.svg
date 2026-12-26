@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Concretecore (砼核) theme icon: original brutalist geometric artwork -->
+  <defs>
+    <linearGradient id="cc-bettergi-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A2E33"/>
+      <stop offset="100%" stop-color="#1B1E21"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="2" fill="url(#cc-bettergi-bg)" stroke="#464C53" stroke-width="1.5"/>
+  <path d="M1 22H63M1 42H63" stroke="#3A3F44" stroke-width="0.8"/>
+  <circle cx="7" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="7" r="1.4" fill="#0E1012"/>
+  <circle cx="7" cy="57" r="1.4" fill="#0E1012"/>
+  <circle cx="57" cy="57" r="1.4" fill="#0E1012"/>
+  <!-- Architectural compass & monolith diamond star -->
+  <rect x="16" y="14" width="32" height="32" stroke="#7FA1B8" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <path d="M32 10L36.5 25.5L52 30L36.5 34.5L32 50L27.5 34.5L12 30L27.5 25.5Z" fill="#D4843E"/>
+  <path d="M32 10L36.5 25.5L32 30Z M52 30L36.5 34.5L32 30Z M32 50L27.5 34.5L32 30Z M12 30L27.5 25.5L32 30Z" fill="#9E5B24"/>
+  <rect x="29" y="27" width="6" height="6" fill="#1A1C1E" stroke="#E4E6E5" stroke-width="1.6"/>
+  <rect x="12" y="54" width="14" height="3" fill="#D4843E"/>
+  <rect x="44" y="54" width="8" height="3" fill="#7FA1B8"/>
+</svg>

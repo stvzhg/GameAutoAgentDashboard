@@ -1,5 +1,6 @@
 import type { HtmlBackgroundPreset, ThemeConfig } from "@game-dashboard/shared";
 import auroraHtml from "./presets/aurora.html?raw";
+import concreteCoreHtml from "./presets/concrete-core.html?raw";
 import cyberGridHtml from "./presets/cyber-grid.html?raw";
 import floatingOrbsHtml from "./presets/floating-orbs.html?raw";
 import helixLabHtml from "./presets/helix-lab.html?raw";
@@ -22,7 +23,8 @@ const PRESET_TEMPLATES: Record<Exclude<HtmlBackgroundPreset, "none">, string> = 
   "cyber-grid": cyberGridHtml,
   starfield: starfieldHtml,
   "floating-orbs": floatingOrbsHtml,
-  "helix-lab": helixLabHtml
+  "helix-lab": helixLabHtml,
+  "concrete-core": concreteCoreHtml
 };
 
 export function toHtmlRuntimeConfig(theme: ThemeConfig): HtmlBackgroundRuntimeConfig {
