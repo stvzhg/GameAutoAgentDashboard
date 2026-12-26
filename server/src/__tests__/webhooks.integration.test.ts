@@ -145,6 +145,22 @@ describe("webhooks integration", () => {
     expect(body.kpis.passedToday).toBe(1);
     expect(body.cards[0].latestRun.tasks).toHaveLength(2);
     expect(body.cards[0].history).toHaveLength(7);
+
+    // Display timezone setting persistence & validation
+    const patchOk = await ctx.app.inject({
+      method: "PATCH",
+      url: "/api/v1/settings",
+      payload: { timezone: "Asia/Shanghai" }
+    });
+    expect(patchOk.statusCode).toBe(200);
+    expect(patchOk.json().settings.timezone).toBe("Asia/Shanghai");
+
+    const patchBad = await ctx.app.inject({
+      method: "PATCH",
+      url: "/api/v1/settings",
+      payload: { timezone: "NotA/Timezone" }
+    });
+    expect(patchBad.statusCode).toBe(400);
   });
 
   it("serves built SPA index.html for non-API routes while returning JSON 404 for unknown /api/* routes", async () => {

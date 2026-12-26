@@ -1,13 +1,49 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Save } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { AppSettings } from "@game-dashboard/shared";
 import { api } from "../../api/client";
-import { setAppLocale } from "../../locales";
+import {
+  formatRunTimestamp,
+  getBrowserTimezone,
+  setAppLocale,
+  setAppTimezone
+} from "../../locales";
+
+const COMMON_TIMEZONES = [
+  "UTC",
+  "Asia/Shanghai",
+  "Asia/Taipei",
+  "Asia/Tokyo",
+  "Asia/Seoul",
+  "Asia/Singapore",
+  "America/Los_Angeles",
+  "America/Denver",
+  "America/Chicago",
+  "America/New_York",
+  "Europe/London",
+  "Europe/Berlin",
+  "Europe/Paris",
+  "Australia/Sydney",
+  "Pacific/Auckland"
+];
+
+function getAllOtherTimezones(): string[] {
+  try {
+    const intlWithSupported = Intl as typeof Intl & {
+      supportedValuesOf?: (key: string) => string[];
+    };
+    const supported = intlWithSupported.supportedValuesOf?.("timeZone") ?? [];
+    const commonSet = new Set(COMMON_TIMEZONES);
+    return supported.filter((tz) => !commonSet.has(tz));
+  } catch {
+    return [];
+  }
+}
 
 export function GeneralTab() {
-  const { t } = useTranslation("settings");
+  const { t, i18n } = useTranslation("settings");
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["app-settings"],
@@ -16,11 +52,15 @@ export function GeneralTab() {
 
   const [draft, setDraft] = useState<AppSettings>({
     locale: "en",
+    timezone: "auto",
     historyDays: 7,
     retentionScreenshotDays: 30,
     retentionRawEventDays: 60
   });
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const browserTz = useMemo(() => getBrowserTimezone(), []);
+  const otherTimezones = useMemo(() => getAllOtherTimezones(), []);
 
   useEffect(() => {
     if (data?.settings) setDraft(data.settings);
@@ -31,6 +71,7 @@ export function GeneralTab() {
     onSuccess: (res) => {
       setDraft(res.settings);
       setAppLocale(res.settings.locale);
+      setAppTimezone(res.settings.timezone);
       setSavedNotice(t("general.savedNotice"));
       void queryClient.invalidateQueries({ queryKey: ["app-settings"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -42,6 +83,8 @@ export function GeneralTab() {
     setSavedNotice(null);
     saveMutation.mutate(draft);
   };
+
+  const previewTime = formatRunTimestamp(new Date().toISOString(), i18n.language, draft.timezone);
 
   return (
     <form onSubmit={handleSubmit} className="ga-card max-w-2xl space-y-5 p-5">
@@ -64,6 +107,37 @@ export function GeneralTab() {
             <option value="en">English (en)</option>
             <option value="zh-CN">简体中文 (zh-CN)</option>
           </select>
+        </label>
+
+        <label className="space-y-1 text-xs">
+          <span style={{ color: "var(--ga-text-secondary)" }}>{t("general.timezone")}</span>
+          <select
+            aria-label={t("general.timezone")}
+            value={draft.timezone}
+            onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
+            className="ga-input w-full rounded-lg px-3 py-2 text-sm"
+          >
+            <option value="auto">{t("general.timezoneAuto", { tz: browserTz })}</option>
+            <optgroup label={t("general.timezoneCommonGroup")}>
+              {COMMON_TIMEZONES.map((tz) => (
+                <option key={tz} value={tz}>
+                  {tz}
+                </option>
+              ))}
+            </optgroup>
+            {otherTimezones.length > 0 && (
+              <optgroup label={t("general.timezoneAllGroup")}>
+                {otherTimezones.map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <p className="text-[11px]" style={{ color: "var(--ga-text-muted)" }}>
+            {t("general.timezonePreview", { time: previewTime })}
+          </p>
         </label>
 
         <label className="space-y-1 text-xs">

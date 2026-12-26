@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import enCommon from "./en/common.json";
@@ -12,6 +13,62 @@ import zhSettings from "./zh-CN/settings.json";
 export const SUPPORTED_LOCALES = ["en", "zh-CN"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export const LOCALE_STORAGE_KEY = "dashboard.locale";
+export const TIMEZONE_STORAGE_KEY = "dashboard.timezone";
+
+const timezoneListeners = new Set<() => void>();
+
+function detectInitialTimezone(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const saved = window.localStorage?.getItem(TIMEZONE_STORAGE_KEY);
+      if (saved && saved.trim().length > 0) return saved.trim();
+    } catch {
+      // ignore storage access issues
+    }
+  }
+  return "auto";
+}
+
+let currentAppTimezone = detectInitialTimezone();
+
+export function getAppTimezone(): string {
+  return currentAppTimezone;
+}
+
+export function getBrowserTimezone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+export function setAppTimezone(timezone: string): void {
+  const next = timezone && timezone.trim().length > 0 ? timezone.trim() : "auto";
+  if (next === currentAppTimezone) return;
+  currentAppTimezone = next;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage?.setItem(TIMEZONE_STORAGE_KEY, next);
+    } catch {
+      // ignore storage access issues
+    }
+  }
+  for (const listener of timezoneListeners) {
+    listener();
+  }
+}
+
+export function subscribeAppTimezone(listener: () => void): () => void {
+  timezoneListeners.add(listener);
+  return () => {
+    timezoneListeners.delete(listener);
+  };
+}
+
+export function useAppTimezone(): string {
+  return useSyncExternalStore(subscribeAppTimezone, getAppTimezone, getAppTimezone);
+}
 
 function detectInitialLocale(): SupportedLocale {
   if (typeof window !== "undefined") {
@@ -95,16 +152,29 @@ export function formatRelativeTime(iso: string | null | undefined, locale: strin
   return rtf.format(diffDay, "day");
 }
 
-export function formatRunTimestamp(iso: string | null | undefined, locale: string): string {
+export function formatRunTimestamp(
+  iso: string | null | undefined,
+  locale: string,
+  timeZone?: string
+): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(locale, {
+  const effectiveTz = timeZone ?? currentAppTimezone;
+  const options: Intl.DateTimeFormatOptions = {
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit"
-  }).format(date);
+  };
+  if (effectiveTz && effectiveTz !== "auto") {
+    try {
+      return new Intl.DateTimeFormat(locale, { ...options, timeZone: effectiveTz }).format(date);
+    } catch {
+      // Fall back to browser local timezone if stored timezone is unrecognized
+    }
+  }
+  return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
 export function formatWeekdayShort(gameDay: string, locale: string): string {

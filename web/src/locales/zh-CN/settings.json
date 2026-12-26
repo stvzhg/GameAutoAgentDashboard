@@ -169,6 +169,11 @@
   "general": {
     "title": "仪表盘偏好设置",
     "locale": "默认语言",
+    "timezone": "显示时区",
+    "timezoneAuto": "跟随浏览器 ({{tz}})",
+    "timezoneCommonGroup": "常用时区",
+    "timezoneAllGroup": "全部 IANA 时区",
+    "timezonePreview": "当前时间预览：{{time}}",
     "historyDays": "历史条展示天数",
     "historyDaysOption": "{{count}} 天",
     "retentionScreenshotDays": "截图保留天数",

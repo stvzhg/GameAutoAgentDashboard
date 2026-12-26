@@ -86,8 +86,24 @@ export const RawEventDtoSchema = z.object({
 });
 export type RawEventDto = z.infer<typeof RawEventDtoSchema>;
 
+export function isValidDisplayTimezone(tz: string): boolean {
+  if (tz === "auto") return true;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const AppSettingsSchema = z.object({
   locale: z.enum(["en", "zh-CN"]).default("en"),
+  timezone: z
+    .string()
+    .min(1)
+    .max(100)
+    .refine(isValidDisplayTimezone, { message: "Invalid IANA timezone" })
+    .default("auto"),
   historyDays: z.number().int().min(7).max(30).default(7),
   retentionScreenshotDays: z.number().int().min(1).max(365).default(30),
   retentionRawEventDays: z.number().int().min(1).max(365).default(60)

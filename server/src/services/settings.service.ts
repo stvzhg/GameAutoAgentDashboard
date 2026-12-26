@@ -20,6 +20,7 @@ export class SettingsService {
   getAppSettings(): AppSettings {
     const defaults: AppSettings = {
       locale: "en",
+      timezone: "auto",
       historyDays: 7,
       retentionScreenshotDays: this.serverConfig.retentionScreenshotDays,
       retentionRawEventDays: this.serverConfig.retentionRawEventDays

@@ -169,6 +169,11 @@
   "general": {
     "title": "Dashboard Preferences",
     "locale": "Default Language",
+    "timezone": "Display Timezone",
+    "timezoneAuto": "Browser Local ({{tz}})",
+    "timezoneCommonGroup": "Common Timezones",
+    "timezoneAllGroup": "All IANA Timezones",
+    "timezonePreview": "Current time preview: {{time}}",
     "historyDays": "History Strip Window",
     "historyDaysOption": "{{count}} Days",
     "retentionScreenshotDays": "Screenshot Retention (Days)",

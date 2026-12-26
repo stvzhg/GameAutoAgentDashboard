@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { DashboardCardDto } from "@game-dashboard/shared";
 import { api, useEventStream } from "./api/client";
+import { setAppTimezone, useAppTimezone } from "./locales";
 import { GameCardGrid } from "./components/cards/GameCardGrid";
 import { GameDetailDrawer, type DrawerTab } from "./components/drawer/GameDetailDrawer";
 import { TopNavBar, type CardFilter } from "./components/layout/TopNavBar";
@@ -17,6 +18,18 @@ export function DashboardApp() {
   const { t } = useTranslation(["dashboard", "common"]);
   const { theme } = useTheme();
   const { connected } = useEventStream();
+  useAppTimezone();
+
+  const { data: settingsData } = useQuery({
+    queryKey: ["app-settings"],
+    queryFn: api.getSettings
+  });
+
+  useEffect(() => {
+    if (settingsData?.settings.timezone) {
+      setAppTimezone(settingsData.settings.timezone);
+    }
+  }, [settingsData?.settings.timezone]);
 
   const [view, setView] = useState<"dashboard" | "settings">("dashboard");
   const [filter, setFilter] = useState<CardFilter>("all");
